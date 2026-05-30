@@ -110,7 +110,11 @@ function startLeaveCountdown() {
     } else {
       clearInterval(leaveTimer)
       leaveTimer = null
-      loadSeatInfo()
+      loadSeatInfo().then(() => {
+        if (!isOnLeave.value && !isMySeat.value) {
+          error.value = '临时离开超时，已自动签退'
+        }
+      })
     }
   }, 60000)
 }

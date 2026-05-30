@@ -40,9 +40,11 @@ def check_in(
             if active.is_on_leave:
                 session = perform_return_leave(db, current_user)
                 return {"message": "Returned from leave", "seat_name": seat.name, "action": "return_leave"}
-            elif active.leave_start_time:
+            elif active.total_leave_minutes and active.total_leave_minutes > 0:
+                # Already returned from leave — checkout
                 session = perform_check_out(db, current_user, seat.id)
-                duration = int((session.check_out_time - session.check_in_time).total_seconds() / 60)
+                raw = int((session.check_out_time - session.check_in_time).total_seconds() / 60)
+                duration = max(0, raw - (session.total_leave_minutes or 0))
                 return {"message": "Checked out", "seat_name": seat.name, "duration_minutes": duration, "action": "checkout"}
             else:
                 session = perform_start_leave(db, current_user)
@@ -76,7 +78,8 @@ def check_out(
 ):
     try:
         session = perform_check_out(db, current_user, request.seat_id)
-        duration = int((session.check_out_time - session.check_in_time).total_seconds() / 60)
+        raw = int((session.check_out_time - session.check_in_time).total_seconds() / 60)
+        duration = max(0, raw - (session.total_leave_minutes or 0))
         return {"message": "Checked out", "duration_minutes": duration}
     except CheckInError as e:
         error_map = {
@@ -100,10 +103,11 @@ def checkin_status(current_user: User = Depends(get_current_user), db: Session =
             CheckInSession.check_in_time >= today_start,
             CheckInSession.is_auto_checkout == False,
         ).all()
-        total = sum(
-            int((s.check_out_time - s.check_in_time).total_seconds() / 60)
-            for s in today_sessions if s.check_out_time
-        )
+        total = 0
+        for s in today_sessions:
+            if s.check_out_time:
+                raw = int((s.check_out_time - s.check_in_time).total_seconds() / 60)
+                total += max(0, raw - (s.total_leave_minutes or 0))
         return CheckInStatus(is_checked_in=False, today_total_minutes=total)
 
     seat = db.query(Seat).filter(Seat.id == active.seat_id).first()
@@ -125,10 +129,11 @@ def checkin_status(current_user: User = Depends(get_current_user), db: Session =
         CheckInSession.is_auto_checkout == False,
         CheckInSession.id != active.id,
     ).all()
-    total = sum(
-        int((s.check_out_time - s.check_in_time).total_seconds() / 60)
-        for s in today_sessions if s.check_out_time
-    )
+    total = 0
+    for s in today_sessions:
+        if s.check_out_time:
+            raw = int((s.check_out_time - s.check_in_time).total_seconds() / 60)
+            total += max(0, raw - (s.total_leave_minutes or 0))
 
     return CheckInStatus(
         is_checked_in=True,
