@@ -110,11 +110,79 @@
           <span>至</span>
           <input type="date" v-model="endDate" />
           <button @click="loadAttendance">筛选</button>
+          <button class="btn-clear" @click="clearAttendance">清空出勤记录</button>
         </div>
-        <div v-for="a in attendance" :key="a.user_id" class="list-row">
-          <div class="row-info">
-            <strong>{{ a.name }}</strong>
-            <span class="meta">有效：{{ a.total_valid }} · 总时长：{{ a.total_minutes }}min</span>
+
+        <div class="sub-tabs">
+          <button :class="{ active: attendanceSubTab === 'summary' }" @click="attendanceSubTab = 'summary'">出勤汇总</button>
+          <button :class="{ active: attendanceSubTab === 'bySeat' }" @click="attendanceSubTab = 'bySeat'">按座位查询</button>
+          <button :class="{ active: attendanceSubTab === 'byUser' }" @click="attendanceSubTab = 'byUser'">按人员查询</button>
+        </div>
+
+        <!-- Summary sub-tab -->
+        <div v-if="attendanceSubTab === 'summary'">
+          <div v-for="a in attendance" :key="a.user_id" class="list-row">
+            <div class="row-info">
+              <strong>{{ a.name }}</strong>
+              <span class="meta">有效：{{ a.total_valid }} · 总时长：{{ a.total_minutes }}min</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- By Seat sub-tab -->
+        <div v-if="attendanceSubTab === 'bySeat'">
+          <div class="query-row">
+            <select v-model="selectedSeatId" @change="loadSeatHistory">
+              <option :value="null" disabled>选择座位</option>
+              <option v-for="s in seats" :key="s.id" :value="s.id">{{ s.name }}</option>
+            </select>
+          </div>
+          <div v-if="seatHistory.length > 0" class="history-table-wrap">
+            <table class="history-table">
+              <thead>
+                <tr><th>用户</th><th>签到时间</th><th>签退时间</th><th>时长</th></tr>
+              </thead>
+              <tbody>
+                <tr v-for="(item, i) in seatHistory" :key="i">
+                  <td>{{ item.user_name }}</td>
+                  <td>{{ formatDateTime(item.check_in_time) }}</td>
+                  <td>{{ item.check_out_time ? formatDateTime(item.check_out_time) : '—' }}</td>
+                  <td>{{ item.duration_minutes != null ? item.duration_minutes + 'min' : '—' }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p v-else-if="selectedSeatId" class="empty-hint">暂无记录</p>
+        </div>
+
+        <!-- By User sub-tab -->
+        <div v-if="attendanceSubTab === 'byUser'">
+          <div class="query-row">
+            <select v-model="selectedUserId" @change="loadUserHistory">
+              <option :value="null" disabled>选择用户</option>
+              <option v-for="u in users" :key="u.id" :value="u.id">{{ u.name }} ({{ u.username }})</option>
+            </select>
+          </div>
+          <div v-if="userHistory">
+            <div class="user-summary">
+              <span>有效出勤：{{ userHistory.summary.total_valid_days }} 天</span>
+              <span>总时长：{{ userHistory.summary.total_minutes }}min</span>
+            </div>
+            <div class="history-table-wrap">
+              <table class="history-table">
+                <thead>
+                  <tr><th>座位</th><th>签到时间</th><th>签退时间</th><th>时长</th></tr>
+                </thead>
+                <tbody>
+                  <tr v-for="(item, i) in userHistory.sessions" :key="i">
+                    <td>{{ item.seat_name }}</td>
+                    <td>{{ formatDateTime(item.check_in_time) }}</td>
+                    <td>{{ item.check_out_time ? formatDateTime(item.check_out_time) : '—' }}</td>
+                    <td>{{ item.duration_minutes != null ? item.duration_minutes + 'min' : '—' }}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
       </div>
@@ -234,6 +302,11 @@ const userSearch = ref('')
 const showUserSuggestions = ref(false)
 const startDate = ref('')
 const endDate = ref('')
+const attendanceSubTab = ref('summary')
+const selectedSeatId = ref(null)
+const selectedUserId = ref(null)
+const seatHistory = ref([])
+const userHistory = ref(null)
 
 const filteredUsers = computed(() => {
   const q = userSearch.value.toLowerCase().trim()
@@ -294,6 +367,43 @@ async function loadAttendance() {
   if (params.length) url += '?' + params.join('&')
   const res = await api.get(url)
   attendance.value = res.data
+}
+
+function formatDateTime(dt) {
+  if (!dt) return ''
+  const d = new Date(dt)
+  return d.toLocaleString('zh-CN', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' })
+}
+
+async function clearAttendance() {
+  if (!confirm('确定清空所有出勤记录和签到历史吗？此操作不可恢复！')) return
+  try {
+    const res = await api.delete('/api/admin/attendance/clear')
+    alert(res.data.message)
+    await loadAttendance()
+  } catch (e) {
+    alert(e.response?.data?.detail || '清空失败')
+  }
+}
+
+async function loadSeatHistory() {
+  if (!selectedSeatId.value) return
+  try {
+    const res = await api.get(`/api/admin/attendance/seat-history?seat_id=${selectedSeatId.value}`)
+    seatHistory.value = res.data.sessions
+  } catch (e) {
+    alert(e.response?.data?.detail || '查询失败')
+  }
+}
+
+async function loadUserHistory() {
+  if (!selectedUserId.value) return
+  try {
+    const res = await api.get(`/api/admin/attendance/user-history?user_id=${selectedUserId.value}`)
+    userHistory.value = res.data
+  } catch (e) {
+    alert(e.response?.data?.detail || '查询失败')
+  }
 }
 
 async function createUser() {
@@ -806,5 +916,88 @@ onMounted(() => {
 .modal-actions button.cancel {
   background: #666;
   color: white;
+}
+.btn-clear {
+  padding: 0.5rem 1rem;
+  background: #ffebee;
+  color: #c62828;
+  border: 1px solid #ef9a9a;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.85rem;
+}
+.btn-clear:hover {
+  background: #ffcdd2;
+}
+.sub-tabs {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+.sub-tabs button {
+  flex: 1;
+  padding: 0.5rem;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  background: white;
+  cursor: pointer;
+  font-size: 0.85rem;
+}
+.sub-tabs button.active {
+  background: #e8f5e9;
+  color: #2e7d32;
+  border-color: #4caf50;
+}
+.query-row {
+  margin-bottom: 1rem;
+}
+.query-row select {
+  width: 100%;
+  padding: 0.5rem;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  font-size: 0.9rem;
+}
+.user-summary {
+  display: flex;
+  gap: 1.5rem;
+  padding: 0.75rem 1rem;
+  background: #e8f5e9;
+  border-radius: 8px;
+  margin-bottom: 1rem;
+  font-size: 0.85rem;
+  color: #2e7d32;
+}
+.history-table-wrap {
+  max-height: 400px;
+  overflow-y: auto;
+  border: 1px solid #eee;
+  border-radius: 8px;
+}
+.history-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8rem;
+}
+.history-table th {
+  background: #f5f5f5;
+  padding: 0.5rem 0.75rem;
+  text-align: left;
+  font-weight: 600;
+  position: sticky;
+  top: 0;
+}
+.history-table td {
+  padding: 0.4rem 0.75rem;
+  border-top: 1px solid #f0f0f0;
+}
+.history-table tr:hover td {
+  background: #fafafa;
+}
+.empty-hint {
+  text-align: center;
+  color: #999;
+  padding: 1.5rem;
+  font-size: 0.85rem;
 }
 </style>
