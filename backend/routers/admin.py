@@ -337,6 +337,92 @@ def cancel_checkin(user_id: int, admin: User = Depends(require_admin), db: Sessi
     return {"message": f"已取消 {user.name} 的签到"}
 
 
+@router.delete("/attendance/clear")
+def clear_attendance(admin: User = Depends(require_admin), db: Session = Depends(get_db)):
+    attendance_count = db.query(AttendanceRecord).delete()
+    session_count = db.query(CheckInSession).delete()
+    cooldown_count = db.query(Cooldown).delete()
+    db.commit()
+    return {
+        "message": f"已清空 {attendance_count} 条出勤记录、{session_count} 条签到记录",
+        "attendance_count": attendance_count,
+        "session_count": session_count,
+    }
+
+
+@router.get("/attendance/seat-history")
+def seat_history(
+    seat_id: int = Query(...),
+    limit: int = Query(default=50, ge=1, le=500),
+    admin: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    seat = db.query(Seat).filter(Seat.id == seat_id).first()
+    if not seat:
+        raise HTTPException(status_code=404, detail="Seat not found")
+
+    sessions = db.query(CheckInSession).filter(
+        CheckInSession.seat_id == seat_id,
+    ).order_by(CheckInSession.check_in_time.desc()).limit(limit).all()
+
+    result = []
+    for s in sessions:
+        user = db.query(User).filter(User.id == s.user_id).first()
+        duration = None
+        if s.check_out_time:
+            duration = int((s.check_out_time - s.check_in_time).total_seconds() / 60)
+        result.append({
+            "user_name": user.name if user else "未知",
+            "check_in_time": s.check_in_time,
+            "check_out_time": s.check_out_time,
+            "is_auto_checkout": s.is_auto_checkout,
+            "duration_minutes": duration,
+        })
+
+    return {"seat_name": seat.name, "sessions": result}
+
+
+@router.get("/attendance/user-history")
+def user_history(
+    user_id: int = Query(...),
+    admin: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    user = db.query(User).filter(User.id == user_id).first()
+    if not user:
+        raise HTTPException(status_code=404, detail="User not found")
+
+    records = db.query(AttendanceRecord).filter(
+        AttendanceRecord.user_id == user_id,
+    ).all()
+    total_valid = sum(1 for r in records if r.is_valid) + sum(r.bonus for r in records)
+    total_minutes = sum(r.total_minutes for r in records)
+
+    sessions = db.query(CheckInSession).filter(
+        CheckInSession.user_id == user_id,
+    ).order_by(CheckInSession.check_in_time.desc()).all()
+
+    session_list = []
+    for s in sessions:
+        seat = db.query(Seat).filter(Seat.id == s.seat_id).first()
+        duration = None
+        if s.check_out_time:
+            duration = int((s.check_out_time - s.check_in_time).total_seconds() / 60)
+        session_list.append({
+            "seat_name": seat.name if seat else "未知",
+            "check_in_time": s.check_in_time,
+            "check_out_time": s.check_out_time,
+            "is_auto_checkout": s.is_auto_checkout,
+            "duration_minutes": duration,
+        })
+
+    return {
+        "user_name": user.name,
+        "summary": {"total_valid_days": total_valid, "total_minutes": total_minutes},
+        "sessions": session_list,
+    }
+
+
 @router.get("/attendance")
 def admin_attendance(
     start_date: date = Query(default=None),
