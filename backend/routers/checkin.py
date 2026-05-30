@@ -11,6 +11,9 @@ from services.checkin import (
     perform_check_in,
     perform_check_out,
     perform_switch_seat,
+    perform_start_leave,
+    perform_return_leave,
+    get_leave_duration_minutes,
     CheckInError,
 )
 from datetime import datetime
@@ -34,7 +37,16 @@ def check_in(
 
     try:
         if active and active.seat_id == seat.id:
-            raise CheckInError("already_at_this_seat")
+            if active.is_on_leave:
+                session = perform_return_leave(db, current_user)
+                return {"message": "Returned from leave", "seat_name": seat.name, "action": "return_leave"}
+            elif active.leave_start_time:
+                session = perform_check_out(db, current_user, seat.id)
+                duration = int((session.check_out_time - session.check_in_time).total_seconds() / 60)
+                return {"message": "Checked out", "seat_name": seat.name, "duration_minutes": duration, "action": "checkout"}
+            else:
+                session = perform_start_leave(db, current_user)
+                return {"message": "Started temporary leave", "seat_name": seat.name, "action": "start_leave"}
         elif active:
             session = perform_switch_seat(db, current_user, seat, ip_address)
             return {"message": "Switched seat", "seat_name": seat.name}
@@ -49,6 +61,8 @@ def check_in(
             "seat_occupied": (409, "Seat is occupied"),
             "cooldown_active": (429, f"Cooldown active, please wait {get_remaining_cooldown(db, current_user.id)} seconds"),
             "already_at_this_seat": (400, "You are already at this seat"),
+            "already_on_leave": (400, "You are already on leave"),
+            "not_on_leave": (400, "You are not on leave"),
         }
         code, msg = error_map.get(str(e), (400, str(e)))
         raise HTTPException(status_code=code, detail=msg)
@@ -76,6 +90,8 @@ def check_out(
 
 @router.get("/checkin/status", response_model=CheckInStatus)
 def checkin_status(current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    from config import TEMPORARY_LEAVE_MINUTES
+
     active = get_active_session(db, current_user.id)
     if not active:
         today_start = datetime.utcnow().replace(hour=0, minute=0, second=0, microsecond=0)
@@ -91,9 +107,18 @@ def checkin_status(current_user: User = Depends(get_current_user), db: Session =
         return CheckInStatus(is_checked_in=False, today_total_minutes=total)
 
     seat = db.query(Seat).filter(Seat.id == active.seat_id).first()
-    elapsed = int((datetime.utcnow() - active.check_in_time).total_seconds() / 60)
 
-    today_start = datetime.utcnow().replace(hour=0, minute=0, second=0, microsecond=0)
+    now = datetime.utcnow()
+    raw_elapsed = int((now - active.check_in_time).total_seconds() / 60)
+    leave_mins = get_leave_duration_minutes(active)
+    elapsed = max(0, raw_elapsed - leave_mins)
+
+    leave_remaining = None
+    if active.is_on_leave and active.leave_start_time:
+        leave_elapsed = int((now - active.leave_start_time).total_seconds() / 60)
+        leave_remaining = max(0, TEMPORARY_LEAVE_MINUTES - leave_elapsed)
+
+    today_start = now.replace(hour=0, minute=0, second=0, microsecond=0)
     today_sessions = db.query(CheckInSession).filter(
         CheckInSession.user_id == current_user.id,
         CheckInSession.check_in_time >= today_start,
@@ -112,4 +137,7 @@ def checkin_status(current_user: User = Depends(get_current_user), db: Session =
         check_in_time=active.check_in_time,
         elapsed_minutes=elapsed,
         today_total_minutes=total + elapsed,
+        is_on_leave=active.is_on_leave,
+        leave_start_time=active.leave_start_time,
+        leave_remaining_minutes=leave_remaining,
     )
