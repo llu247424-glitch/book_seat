@@ -32,7 +32,9 @@
               'valid': day.valid,
               'weekend': day.isWeekend,
               'today': day.isToday,
+              'clickable': day.date,
             }"
+            @click="day.date && openDayDetail(day.date)"
           >
             {{ day.dayNum }}
           </span>
@@ -51,6 +53,31 @@
         </div>
       </div>
     </div>
+
+    <!-- Day Detail Modal -->
+    <div v-if="showDayDetail" class="modal-overlay" @click.self="showDayDetail = false">
+      <div class="modal">
+        <h3>{{ selectedDate }} 出勤详情</h3>
+        <div v-if="daySessions.length > 0">
+          <table class="detail-table">
+            <thead>
+              <tr><th>签到时间</th><th>座位</th><th>签退时间</th></tr>
+            </thead>
+            <tbody>
+              <tr v-for="s in daySessions" :key="s.id">
+                <td>{{ formatDT(s.check_in_time) }}</td>
+                <td>{{ s.seat_name }}</td>
+                <td>{{ s.check_out_time ? formatDT(s.check_out_time) : '下一秒' }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p v-else class="empty-hint">当天无签到记录</p>
+        <div class="modal-actions">
+          <button @click="showDayDetail = false">关闭</button>
+        </div>
+      </div>
+    </div>
   </div>
 </template>
 
@@ -61,6 +88,9 @@ import api from '../api'
 
 const records = ref([])
 const currentDate = ref(new Date())
+const showDayDetail = ref(false)
+const selectedDate = ref('')
+const daySessions = ref([])
 
 const monthLabel = computed(() => {
   return currentDate.value.toLocaleDateString('zh-CN', { year: 'numeric', month: 'long' })
@@ -110,6 +140,23 @@ function prevMonth() {
 
 function nextMonth() {
   currentDate.value = new Date(currentDate.value.getFullYear(), currentDate.value.getMonth() + 1, 1)
+}
+
+function formatDT(dt) {
+  if (!dt) return ''
+  const d = new Date(dt)
+  return d.toLocaleString('zh-CN', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' })
+}
+
+async function openDayDetail(dateStr) {
+  selectedDate.value = dateStr
+  showDayDetail.value = true
+  try {
+    const res = await api.get(`/api/attendance/my/detail?date=${dateStr}`)
+    daySessions.value = res.data
+  } catch (e) {
+    daySessions.value = []
+  }
 }
 
 onMounted(async () => {
@@ -239,5 +286,72 @@ onMounted(async () => {
 .badge.bonus {
   background: #fff3e0;
   color: #e65100;
+}
+.day.clickable {
+  cursor: pointer;
+}
+.day.clickable:hover {
+  background: #e8f5e9;
+  border-radius: 8px;
+}
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0,0,0,0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+}
+.modal {
+  background: white;
+  border-radius: 12px;
+  padding: 1.5rem;
+  max-width: 420px;
+  width: 90%;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+}
+.modal h3 {
+  margin: 0 0 1rem 0;
+  font-size: 1.1rem;
+}
+.detail-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8rem;
+  margin-bottom: 0.5rem;
+}
+.detail-table th {
+  background: #f5f5f5;
+  padding: 0.5rem 0.75rem;
+  text-align: left;
+  font-weight: 600;
+}
+.detail-table td {
+  padding: 0.4rem 0.75rem;
+  border-top: 1px solid #f0f0f0;
+}
+.empty-hint {
+  text-align: center;
+  color: #999;
+  padding: 1.5rem;
+  font-size: 0.85rem;
+}
+.modal-actions {
+  margin-top: 1rem;
+  display: flex;
+  justify-content: flex-end;
+}
+.modal-actions button {
+  padding: 0.5rem 1.5rem;
+  background: #4caf50;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 0.9rem;
 }
 </style>
