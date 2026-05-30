@@ -2,7 +2,7 @@ from datetime import datetime, timedelta
 import threading
 from sqlalchemy.orm import Session
 from models import User, Seat, CheckInSession, Cooldown
-from config import COOLDOWN_MINUTES
+from config import COOLDOWN_MINUTES, TEMPORARY_LEAVE_MINUTES
 
 _checkin_lock = threading.Lock()
 
@@ -100,6 +100,9 @@ def perform_check_out(db: Session, user: User, seat_id: int) -> CheckInSession:
     if not check_cooldown(db, user.id):
         raise CheckInError("cooldown_active")
 
+    if active.is_on_leave:
+        active.is_on_leave = False
+
     active.check_out_time = datetime.utcnow()
 
     cooldown = db.query(Cooldown).filter(Cooldown.user_id == user.id).first()
@@ -158,3 +161,63 @@ def perform_switch_seat(db: Session, user: User, new_seat: Seat, ip_address: str
     db.commit()
     db.refresh(new_session)
     return new_session
+
+
+def perform_start_leave(db: Session, user: User) -> CheckInSession:
+    with _checkin_lock:
+        active = get_active_session(db, user.id)
+        if not active:
+            raise CheckInError("not_checked_in")
+        if active.is_on_leave:
+            raise CheckInError("already_on_leave")
+
+        if not check_cooldown(db, user.id):
+            raise CheckInError("cooldown_active")
+
+        active.is_on_leave = True
+        active.leave_start_time = datetime.utcnow()
+
+        cooldown = db.query(Cooldown).filter(Cooldown.user_id == user.id).first()
+        if cooldown:
+            cooldown.last_switch_time = datetime.utcnow()
+        else:
+            db.add(Cooldown(user_id=user.id, last_switch_time=datetime.utcnow()))
+
+        db.commit()
+        db.refresh(active)
+        return active
+
+
+def perform_return_leave(db: Session, user: User) -> CheckInSession:
+    with _checkin_lock:
+        active = get_active_session(db, user.id)
+        if not active:
+            raise CheckInError("not_checked_in")
+        if not active.is_on_leave:
+            raise CheckInError("not_on_leave")
+
+        if not check_cooldown(db, user.id):
+            raise CheckInError("cooldown_active")
+
+        active.is_on_leave = False
+
+        cooldown = db.query(Cooldown).filter(Cooldown.user_id == user.id).first()
+        if cooldown:
+            cooldown.last_switch_time = datetime.utcnow()
+        else:
+            db.add(Cooldown(user_id=user.id, last_switch_time=datetime.utcnow()))
+
+        db.commit()
+        db.refresh(active)
+        return active
+
+
+def get_leave_duration_minutes(session: CheckInSession) -> int:
+    """Calculate total leave duration in minutes for a session."""
+    if not session.leave_start_time:
+        return 0
+    if session.is_on_leave:
+        return int((datetime.utcnow() - session.leave_start_time).total_seconds() / 60)
+    if session.check_out_time:
+        return int((session.check_out_time - session.leave_start_time).total_seconds() / 60)
+    return 0
