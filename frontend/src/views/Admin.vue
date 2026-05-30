@@ -132,10 +132,26 @@
         <!-- By Seat sub-tab -->
         <div v-if="attendanceSubTab === 'bySeat'">
           <div class="query-row">
-            <select v-model="selectedSeatId" @change="loadSeatHistory">
-              <option :value="null" disabled>选择座位</option>
-              <option v-for="s in seats" :key="s.id" :value="s.id">{{ s.name }}</option>
-            </select>
+            <div class="search-input-wrap">
+              <input
+                v-model="seatSearchText"
+                placeholder="输入座位名称搜索"
+                @input="onSeatSearchInput"
+                @focus="showSeatSuggestions = true"
+                @blur="hideSeatSuggestions"
+              />
+              <div v-if="showSeatSuggestions && filteredSeatsForQuery.length > 0" class="suggestions">
+                <div
+                  v-for="s in filteredSeatsForQuery"
+                  :key="s.id"
+                  class="suggestion-item"
+                  @mousedown.prevent="selectSeatForQuery(s)"
+                >
+                  {{ s.name }}
+                </div>
+              </div>
+            </div>
+            <button v-if="selectedSeatId" class="clear-btn" @click="clearSeatQuery">清除</button>
           </div>
           <div v-if="seatHistory.length > 0" class="history-table-wrap">
             <table class="history-table">
@@ -158,10 +174,26 @@
         <!-- By User sub-tab -->
         <div v-if="attendanceSubTab === 'byUser'">
           <div class="query-row">
-            <select v-model="selectedUserId" @change="loadUserHistory">
-              <option :value="null" disabled>选择用户</option>
-              <option v-for="u in users" :key="u.id" :value="u.id">{{ u.name }} ({{ u.username }})</option>
-            </select>
+            <div class="search-input-wrap">
+              <input
+                v-model="userQuerySearchText"
+                placeholder="输入用户名或姓名搜索"
+                @input="onUserQuerySearchInput"
+                @focus="showUserQuerySuggestions = true"
+                @blur="hideUserQuerySuggestions"
+              />
+              <div v-if="showUserQuerySuggestions && filteredUsersForQuery.length > 0" class="suggestions">
+                <div
+                  v-for="u in filteredUsersForQuery"
+                  :key="u.id"
+                  class="suggestion-item"
+                  @mousedown.prevent="selectUserForQuery(u)"
+                >
+                  {{ u.name }} ({{ u.username }})
+                </div>
+              </div>
+            </div>
+            <button v-if="selectedUserId" class="clear-btn" @click="clearUserQuery">清除</button>
           </div>
           <div v-if="userHistory">
             <div class="user-summary">
@@ -307,6 +339,10 @@ const selectedSeatId = ref(null)
 const selectedUserId = ref(null)
 const seatHistory = ref([])
 const userHistory = ref(null)
+const seatSearchText = ref('')
+const showSeatSuggestions = ref(false)
+const userQuerySearchText = ref('')
+const showUserQuerySuggestions = ref(false)
 
 const filteredUsers = computed(() => {
   const q = userSearch.value.toLowerCase().trim()
@@ -404,6 +440,66 @@ async function loadUserHistory() {
   } catch (e) {
     alert(e.response?.data?.detail || '查询失败')
   }
+}
+
+const filteredSeatsForQuery = computed(() => {
+  const q = seatSearchText.value.toLowerCase().trim()
+  if (!q) return seats.value
+  return seats.value.filter(s => s.name.toLowerCase().includes(q))
+})
+
+function onSeatSearchInput() {
+  showSeatSuggestions.value = true
+  selectedSeatId.value = null
+  seatHistory.value = []
+}
+
+function selectSeatForQuery(seat) {
+  selectedSeatId.value = seat.id
+  seatSearchText.value = seat.name
+  showSeatSuggestions.value = false
+  loadSeatHistory()
+}
+
+function clearSeatQuery() {
+  selectedSeatId.value = null
+  seatSearchText.value = ''
+  seatHistory.value = []
+}
+
+function hideSeatSuggestions() {
+  setTimeout(() => { showSeatSuggestions.value = false }, 150)
+}
+
+const filteredUsersForQuery = computed(() => {
+  const q = userQuerySearchText.value.toLowerCase().trim()
+  if (!q) return users.value
+  return users.value.filter(u =>
+    u.username.toLowerCase().includes(q) || u.name.toLowerCase().includes(q)
+  )
+})
+
+function onUserQuerySearchInput() {
+  showUserQuerySuggestions.value = true
+  selectedUserId.value = null
+  userHistory.value = null
+}
+
+function selectUserForQuery(user) {
+  selectedUserId.value = user.id
+  userQuerySearchText.value = `${user.name} (${user.username})`
+  showUserQuerySuggestions.value = false
+  loadUserHistory()
+}
+
+function clearUserQuery() {
+  selectedUserId.value = null
+  userQuerySearchText.value = ''
+  userHistory.value = null
+}
+
+function hideUserQuerySuggestions() {
+  setTimeout(() => { showUserQuerySuggestions.value = false }, 150)
 }
 
 async function createUser() {
@@ -949,14 +1045,21 @@ onMounted(() => {
   border-color: #4caf50;
 }
 .query-row {
+  display: flex;
+  gap: 0.5rem;
   margin-bottom: 1rem;
 }
-.query-row select {
+.search-input-wrap {
+  position: relative;
+  flex: 1;
+}
+.search-input-wrap input {
   width: 100%;
   padding: 0.5rem;
   border: 1px solid #ddd;
   border-radius: 6px;
   font-size: 0.9rem;
+  box-sizing: border-box;
 }
 .user-summary {
   display: flex;
