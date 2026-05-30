@@ -34,13 +34,15 @@
 
       <div v-if="myFixedSeat || status.is_checked_in" class="my-seat-section">
         <div class="my-seat-section-title">我的座位</div>
-        <div v-if="status.is_checked_in" class="my-seat-card checked-in-card" @click="goToCheckinBySeatId(status.seat_id)">
+        <div v-if="status.is_checked_in" class="my-seat-card" :class="status.is_on_leave ? 'leave-card' : 'checked-in-card'" @click="goToCheckinBySeatId(status.seat_id)">
           <div class="my-seat-icon">
-            <span class="pulse-dot"></span>
+            <span v-if="status.is_on_leave" class="leave-dot">⏸</span>
+            <span v-else class="pulse-dot"></span>
           </div>
           <div class="my-seat-info">
             <div class="my-seat-name">{{ status.seat_name }}</div>
-            <div class="my-seat-meta">已签到 · {{ formatTime(status.elapsed_minutes) }}</div>
+            <div v-if="status.is_on_leave" class="my-seat-meta leave-meta">临时离开中 · 剩余 {{ status.leave_remaining_minutes }} 分钟</div>
+            <div v-else class="my-seat-meta">已签到 · {{ formatTime(status.elapsed_minutes) }}</div>
           </div>
           <div class="my-seat-action">前往</div>
         </div>
@@ -347,5 +349,14 @@ onMounted(async () => {
   color: #4caf50;
   font-weight: 500;
   flex-shrink: 0;
+}
+.my-seat-card.leave-card {
+  border-left: 4px solid #ff9800;
+}
+.leave-dot {
+  font-size: 1.2rem;
+}
+.leave-meta {
+  color: #e65100 !important;
 }
 </style>
