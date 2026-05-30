@@ -158,3 +158,35 @@ class ImportResult(BaseModel):
     skipped: int
     skipped_users: list[str]
     errors: list[str]
+
+
+class SeatHistoryItem(BaseModel):
+    user_name: str
+    check_in_time: datetime
+    check_out_time: Optional[datetime]
+    is_auto_checkout: bool
+    duration_minutes: Optional[int]
+
+
+class SeatHistoryResponse(BaseModel):
+    seat_name: str
+    sessions: list[SeatHistoryItem]
+
+
+class UserHistorySession(BaseModel):
+    seat_name: str
+    check_in_time: datetime
+    check_out_time: Optional[datetime]
+    is_auto_checkout: bool
+    duration_minutes: Optional[int]
+
+
+class UserHistorySummary(BaseModel):
+    total_valid_days: int
+    total_minutes: int
+
+
+class UserHistoryResponse(BaseModel):
+    user_name: str
+    summary: UserHistorySummary
+    sessions: list[UserHistorySession]
