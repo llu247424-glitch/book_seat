@@ -29,11 +29,23 @@
           冷静期：请等待 {{ cooldownRemaining }} 秒
         </div>
 
-        <div v-else-if="isMySeat" class="action-section">
+        <!-- On leave state -->
+        <div v-else-if="isMySeat && isOnLeave" class="action-section">
+          <div class="leave-status">
+            <span class="leave-icon">⏸</span>
+            <span class="leave-text">临时离开中</span>
+            <span class="leave-remaining">剩余 {{ leaveRemaining }} 分钟</span>
+          </div>
+          <button class="btn return" @click="handleReturnLeave">确认返回</button>
+        </div>
+
+        <!-- Normal checked-in state (not on leave) -->
+        <div v-else-if="isMySeat && !isOnLeave" class="action-section">
           <div class="elapsed">
             <span class="label">已用时间</span>
             <span class="time">{{ formatTime(elapsedMinutes) }}</span>
           </div>
+          <button class="btn leave-btn" @click="handleStartLeave">临时离开</button>
           <button class="btn checkout" @click="handleCheckout">确认签退</button>
         </div>
 
@@ -56,7 +68,7 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import NavBar from '../components/NavBar.vue'
 import { useAuthStore } from '../stores/auth'
@@ -72,6 +84,9 @@ const error = ref('')
 const cooldownRemaining = ref(0)
 const elapsedMinutes = ref(0)
 const currentSeatName = ref('')
+const isOnLeave = ref(false)
+const leaveRemaining = ref(0)
+let leaveTimer = null
 
 const isMySeat = computed(() => seatInfo.value?.current_user_checked_in && seatInfo.value?.current_user_seat_id === seatInfo.value?.id)
 const isAlreadyCheckedIn = computed(() => seatInfo.value?.current_user_checked_in && seatInfo.value?.current_user_seat_id !== seatInfo.value?.id)
@@ -85,6 +100,19 @@ function formatTime(minutes) {
   const h = Math.floor(minutes / 60)
   const m = minutes % 60
   return h > 0 ? `${h}h ${m}min` : `${m}min`
+}
+
+function startLeaveCountdown() {
+  if (leaveTimer) clearInterval(leaveTimer)
+  leaveTimer = setInterval(() => {
+    if (leaveRemaining.value > 0) {
+      leaveRemaining.value--
+    } else {
+      clearInterval(leaveTimer)
+      leaveTimer = null
+      loadSeatInfo()
+    }
+  }, 60000)
 }
 
 async function loadSeatInfo() {
@@ -103,6 +131,11 @@ async function loadSeatInfo() {
       if (statusRes.data.is_checked_in) {
         elapsedMinutes.value = statusRes.data.elapsed_minutes
         currentSeatName.value = statusRes.data.seat_name
+        isOnLeave.value = statusRes.data.is_on_leave || false
+        if (statusRes.data.is_on_leave) {
+          leaveRemaining.value = statusRes.data.leave_remaining_minutes || 0
+          startLeaveCountdown()
+        }
       }
     }
   } catch (e) {
@@ -113,6 +146,7 @@ async function loadSeatInfo() {
 }
 
 async function handleCheckin() {
+  if (!confirm(`确认签到到 ${seatInfo.value.name}？`)) return
   try {
     await api.post('/api/checkin', { seat_token: route.query.token })
     router.push('/')
@@ -124,7 +158,28 @@ async function handleCheckin() {
   }
 }
 
+async function handleStartLeave() {
+  if (!confirm('确认临时离开？30分钟内需返回，否则此次签到将作废。')) return
+  try {
+    await api.post('/api/checkin', { seat_token: route.query.token })
+    await loadSeatInfo()
+  } catch (e) {
+    error.value = e.response?.data?.detail || '操作失败'
+  }
+}
+
+async function handleReturnLeave() {
+  if (!confirm('确认返回？')) return
+  try {
+    await api.post('/api/checkin', { seat_token: route.query.token })
+    await loadSeatInfo()
+  } catch (e) {
+    error.value = e.response?.data?.detail || '操作失败'
+  }
+}
+
 async function handleCheckout() {
+  if (!confirm('确认签退？')) return
   try {
     await api.post('/api/checkout', { seat_id: seatInfo.value.id })
     router.push('/')
@@ -134,6 +189,9 @@ async function handleCheckout() {
 }
 
 onMounted(loadSeatInfo)
+onUnmounted(() => {
+  if (leaveTimer) clearInterval(leaveTimer)
+})
 </script>
 
 <style scoped>
@@ -252,5 +310,35 @@ h2 {
   border: none;
   border-radius: 8px;
   cursor: pointer;
+}
+.leave-status {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+  padding: 1rem;
+  background: #fff3e0;
+  border-radius: 10px;
+}
+.leave-icon {
+  font-size: 1.5rem;
+}
+.leave-text {
+  font-weight: 600;
+  color: #e65100;
+}
+.leave-remaining {
+  font-size: 0.8rem;
+  color: #e65100;
+}
+.btn.leave-btn {
+  background: #ff9800;
+  color: white;
+  margin-bottom: 0.5rem;
+}
+.btn.return {
+  background: #2196f3;
+  color: white;
 }
 </style>
