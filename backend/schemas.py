@@ -108,6 +108,9 @@ class CheckInStatus(BaseModel):
     check_in_time: Optional[datetime] = None
     elapsed_minutes: Optional[int] = None
     today_total_minutes: int = 0
+    is_on_leave: bool = False
+    leave_start_time: Optional[datetime] = None
+    leave_remaining_minutes: Optional[int] = None
 
 
 class CheckInSessionOut(BaseModel):
