@@ -42,6 +42,8 @@ class CheckInSession(Base):
     check_out_time = Column(DateTime, nullable=True)
     is_auto_checkout = Column(Boolean, default=False)
     ip_address = Column(String, nullable=True)
+    is_on_leave = Column(Boolean, default=False)
+    leave_start_time = Column(DateTime, nullable=True)
 
     user = relationship("User", back_populates="checkin_sessions")
     seat = relationship("Seat", back_populates="checkin_sessions")

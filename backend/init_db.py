@@ -17,6 +17,25 @@ except sqlite3.OperationalError:
 finally:
     conn.close()
 
+try:
+    conn = sqlite3.connect(db_path)
+    conn.execute("ALTER TABLE checkin_sessions ADD COLUMN is_on_leave BOOLEAN DEFAULT 0")
+    conn.commit()
+    print("Migration: added is_on_leave column to checkin_sessions")
+except sqlite3.OperationalError:
+    pass
+finally:
+    conn.close()
+try:
+    conn = sqlite3.connect(db_path)
+    conn.execute("ALTER TABLE checkin_sessions ADD COLUMN leave_start_time DATETIME")
+    conn.commit()
+    print("Migration: added leave_start_time column to checkin_sessions")
+except sqlite3.OperationalError:
+    pass
+finally:
+    conn.close()
+
 db = SessionLocal()
 
 if not db.query(models.User).filter(models.User.username == "admin").first():
