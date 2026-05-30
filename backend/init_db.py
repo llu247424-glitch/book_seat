@@ -35,6 +35,15 @@ except sqlite3.OperationalError:
     pass
 finally:
     conn.close()
+try:
+    conn = sqlite3.connect(db_path)
+    conn.execute("ALTER TABLE checkin_sessions ADD COLUMN total_leave_minutes INTEGER DEFAULT 0")
+    conn.commit()
+    print("Migration: added total_leave_minutes column to checkin_sessions")
+except sqlite3.OperationalError:
+    pass
+finally:
+    conn.close()
 
 db = SessionLocal()
 

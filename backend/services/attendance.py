@@ -24,12 +24,7 @@ def calculate_daily_attendance(db: Session, target_date: date) -> None:
         total_minutes = 0
         for s in sessions:
             raw = int((s.check_out_time - s.check_in_time).total_seconds() / 60)
-            leave_mins = 0
-            if s.leave_start_time:
-                if s.check_out_time and not s.is_on_leave:
-                    leave_mins = int((s.check_out_time - s.leave_start_time).total_seconds() / 60)
-                else:
-                    leave_mins = int((datetime.utcnow() - s.leave_start_time).total_seconds() / 60)
+            leave_mins = s.total_leave_minutes or 0
             total_minutes += max(0, raw - leave_mins)
 
         existing = db.query(AttendanceRecord).filter(

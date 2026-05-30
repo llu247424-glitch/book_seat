@@ -15,6 +15,12 @@ def auto_checkout_job():
         ).all()
 
         for session in active_sessions:
+            # If on leave, accumulate leave time before auto-checkout
+            if session.is_on_leave and session.leave_start_time:
+                leave_mins = int((now - session.leave_start_time).total_seconds() / 60)
+                session.total_leave_minutes = (session.total_leave_minutes or 0) + leave_mins
+                session.is_on_leave = False
+                session.leave_start_time = None
             session.check_out_time = now
             session.is_auto_checkout = True
 
@@ -39,9 +45,13 @@ def check_temporary_leave_timeout():
             if session.leave_start_time:
                 elapsed = (now - session.leave_start_time).total_seconds() / 60
                 if elapsed >= TEMPORARY_LEAVE_MINUTES:
+                    # Accumulate leave time (punitive: entire session is lost)
+                    leave_mins = int((now - session.leave_start_time).total_seconds() / 60)
+                    session.total_leave_minutes = (session.total_leave_minutes or 0) + leave_mins
                     session.check_out_time = now
                     session.is_auto_checkout = True
                     session.is_on_leave = False
+                    session.leave_start_time = None
                     cooldown = db.query(models.Cooldown).filter(
                         models.Cooldown.user_id == session.user_id
                     ).first()
