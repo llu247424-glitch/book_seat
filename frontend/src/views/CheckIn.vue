@@ -45,7 +45,7 @@
             <span class="label">已用时间</span>
             <span class="time">{{ formatTime(elapsedMinutes) }}</span>
           </div>
-          <button class="btn leave-btn" @click="handleStartLeave">临时离开</button>
+          <button class="btn leave-btn" @click="handleStartLeave">⏸ 临时离开</button>
           <button class="btn checkout" @click="handleCheckout">确认签退</button>
         </div>
 
@@ -163,7 +163,16 @@ async function handleCheckin() {
 }
 
 async function handleStartLeave() {
-  if (!confirm('确认临时离开？30分钟内需返回，否则此次签到将作废。')) return
+  const message = [
+    '确认临时离开？',
+    '',
+    '⏱ 限时 30 分钟内返回',
+    '❌ 超时未归将自动签退',
+    '📝 本次签到记录将被取消',
+    '',
+    '是否继续？'
+  ].join('\n')
+  if (!confirm(message)) return
   try {
     await api.post('/api/checkin', { seat_token: route.query.token })
     await loadSeatInfo()
@@ -322,7 +331,7 @@ h2 {
   gap: 0.5rem;
   margin-bottom: 1rem;
   padding: 1rem;
-  background: #fff3e0;
+  background: #e3f2fd;
   border-radius: 10px;
 }
 .leave-icon {
@@ -330,16 +339,20 @@ h2 {
 }
 .leave-text {
   font-weight: 600;
-  color: #e65100;
+  color: #1565c0;
 }
 .leave-remaining {
   font-size: 0.8rem;
-  color: #e65100;
+  color: #1565c0;
 }
 .btn.leave-btn {
-  background: #ff9800;
-  color: white;
+  background: white;
+  color: #2196f3;
+  border: 2px solid #2196f3;
   margin-bottom: 0.5rem;
+}
+.btn.leave-btn:hover {
+  background: #e3f2fd;
 }
 .btn.return {
   background: #2196f3;
