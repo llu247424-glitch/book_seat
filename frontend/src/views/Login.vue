@@ -1,6 +1,7 @@
 <template>
   <div class="login-container">
     <div class="login-card">
+      <img :src="'/api/logo'" alt="Logo" class="login-logo" @error="$event.target.style.display='none'" />
       <h2>QFNUACM实验室出勤系统</h2>
       <form @submit.prevent="handleLogin">
         <div class="form-group">
@@ -76,6 +77,13 @@ h2 {
   text-align: center;
   margin-bottom: 1.5rem;
   color: #333;
+}
+.login-logo {
+  display: block;
+  max-width: 120px;
+  max-height: 80px;
+  margin: 0 auto 1rem;
+  object-fit: contain;
 }
 .form-group {
   margin-bottom: 1rem;

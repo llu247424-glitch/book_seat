@@ -1,6 +1,9 @@
 <template>
   <nav class="navbar">
-    <div class="nav-brand">QFNUACM实验室出勤系统</div>
+    <div class="nav-brand">
+      <img :src="'/api/logo'" alt="" class="nav-logo" @error="$event.target.style.display='none'" />
+      QFNUACM实验室出勤系统
+    </div>
     <button class="hamburger" @click="menuOpen = !menuOpen" :class="{ active: menuOpen }">
       <span></span><span></span><span></span>
     </button>
@@ -106,8 +109,17 @@ async function handleChangePassword() {
 .nav-brand {
   font-weight: bold;
   font-size: 1.125rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
   color: #4caf50;
   white-space: nowrap;
+}
+
+.nav-logo {
+  height: 28px;
+  width: auto;
+  object-fit: contain;
 }
 
 .nav-links {

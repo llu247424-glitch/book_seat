@@ -6,11 +6,13 @@
         <button :class="{ active: tab === 'users' }" @click="tab = 'users'">用户管理</button>
         <button :class="{ active: tab === 'seats' }" @click="tab = 'seats'">座位管理</button>
         <button :class="{ active: tab === 'attendance' }" @click="tab = 'attendance'">出勤统计</button>
+        <button :class="{ active: tab === 'settings' }" @click="tab = 'settings'">系统设置</button>
       </div>
 
       <AdminUsers v-if="tab === 'users'" />
       <AdminSeats v-if="tab === 'seats'" />
       <AdminAttendance v-if="tab === 'attendance'" />
+      <AdminSettings v-if="tab === 'settings'" />
     </div>
   </div>
 </template>
@@ -21,6 +23,7 @@ import NavBar from '../components/NavBar.vue'
 import AdminUsers from './admin/AdminUsers.vue'
 import AdminSeats from './admin/AdminSeats.vue'
 import AdminAttendance from './admin/AdminAttendance.vue'
+import AdminSettings from './admin/AdminSettings.vue'
 
 const tab = ref('users')
 </script>
