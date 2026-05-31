@@ -407,7 +407,9 @@ async function loadAttendance() {
 
 function formatDateTime(dt) {
   if (!dt) return ''
-  const d = new Date(dt)
+  // 后端返回的是UTC时间，需要添加Z后缀确保正确解析为UTC
+  const utcStr = dt.endsWith('Z') ? dt : dt + 'Z'
+  const d = new Date(utcStr)
   return d.toLocaleString('zh-CN', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' })
 }
 
