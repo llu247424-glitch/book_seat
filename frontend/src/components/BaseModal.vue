@@ -54,11 +54,11 @@ defineEmits(['update:modelValue'])
 
 .modal {
   background: white;
-  border-radius: 12px;
+  border-radius: var(--radius);
   padding: 1.5rem;
   max-width: 420px;
   width: 90%;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+  box-shadow: var(--shadow-xl);
 }
 
 .modal-wide {
@@ -72,10 +72,12 @@ defineEmits(['update:modelValue'])
 .modal-header h3 {
   margin: 0;
   font-size: 1.1rem;
+  color: var(--text);
 }
 
 .modal-body {
   font-size: 0.9rem;
+  color: var(--text);
 }
 
 .modal-actions {
@@ -87,17 +89,30 @@ defineEmits(['update:modelValue'])
 
 .modal-actions :deep(button) {
   padding: 0.5rem 1.5rem;
-  background: #4caf50;
+  background: var(--gradient);
   color: white;
   border: none;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   cursor: pointer;
   font-size: 0.9rem;
+  transition: all var(--transition-normal);
+}
+
+.modal-actions :deep(button:hover) {
+  opacity: 0.9;
+  transform: scale(0.98);
 }
 
 .modal-actions :deep(button.cancel) {
-  background: #f5f5f5;
-  color: #666;
+  background: var(--bg);
+  color: var(--text-secondary);
+  border: 1px solid var(--border);
+}
+
+.modal-actions :deep(button.cancel:hover) {
+  background: var(--primary-light);
+  border-color: var(--primary);
+  color: var(--primary);
 }
 
 /* Transition */
