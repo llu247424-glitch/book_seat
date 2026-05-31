@@ -98,9 +98,9 @@ onMounted(() => {
 <style scoped>
 .settings-section {
   background: white;
-  border-radius: 12px;
+  border-radius: var(--radius);
   padding: 1.5rem;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  box-shadow: var(--shadow-sm);
 }
 .settings-section h3 {
   margin: 0 0 0.25rem;
@@ -108,21 +108,21 @@ onMounted(() => {
 }
 .hint {
   font-size: 0.8rem;
-  color: #999;
+  color: var(--text-muted);
   margin: 0 0 1rem;
 }
 .logo-preview {
   width: 100%;
   max-width: 320px;
   min-height: 120px;
-  border: 2px dashed #ddd;
-  border-radius: 10px;
+  border: 2px dashed var(--border);
+  border-radius: var(--radius-sm);
   display: flex;
   align-items: center;
   justify-content: center;
   margin-bottom: 1rem;
   overflow: hidden;
-  background: #fafafa;
+  background: var(--bg);
 }
 .logo-img {
   max-width: 100%;
@@ -140,22 +140,22 @@ onMounted(() => {
 }
 .btn-upload {
   padding: 0.6rem 1.25rem;
-  background: #4caf50;
+  background: var(--success);
   color: white;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   cursor: pointer;
   font-size: 0.9rem;
   display: inline-block;
 }
 .btn-upload:hover {
-  background: #43a047;
+  background: var(--success-dark);
 }
 .btn-delete {
   padding: 0.6rem 1.25rem;
   background: #ffebee;
   color: #c62828;
   border: 1px solid #ef9a9a;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   cursor: pointer;
   font-size: 0.9rem;
 }
@@ -170,6 +170,6 @@ onMounted(() => {
   color: #2e7d32;
 }
 .msg.error {
-  color: #e53935;
+  color: var(--error);
 }
 </style>
