@@ -211,9 +211,9 @@ onUnmounted(() => {
 }
 .checkin-card {
   background: white;
-  border-radius: 16px;
+  border-radius: var(--radius);
   padding: 2rem;
-  box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+  box-shadow: var(--shadow-md);
   text-align: center;
 }
 h2 {
@@ -222,27 +222,27 @@ h2 {
 .badge {
   display: inline-block;
   padding: 0.25rem 0.75rem;
-  border-radius: 12px;
+  border-radius: var(--radius-sm);
   font-size: 0.75rem;
   margin-bottom: 1.5rem;
 }
 .badge.fixed {
-  background: #e3f2fd;
-  color: #1565c0;
+  background: var(--primary-light);
+  color: var(--primary-dark);
 }
 .badge.shared {
-  background: #f5f5f5;
-  color: #666;
+  background: var(--bg);
+  color: var(--text-secondary);
 }
 .message {
   padding: 1rem;
-  border-radius: 10px;
+  border-radius: var(--radius);
   margin-bottom: 1.5rem;
   font-size: 0.9rem;
 }
 .message.occupied {
-  background: #fff3e0;
-  color: #e65100;
+  background: var(--warning-light);
+  color: var(--warning-dark);
 }
 .message.reserved {
   background: #fce4ec;
@@ -261,38 +261,38 @@ h2 {
 .elapsed .label {
   display: block;
   font-size: 0.75rem;
-  color: #999;
+  color: var(--text-muted);
   margin-bottom: 0.25rem;
 }
 .elapsed .time {
   font-size: 2rem;
   font-weight: bold;
-  color: #4caf50;
+  color: var(--success);
 }
 .switch-info {
   margin-bottom: 1rem;
   font-size: 0.9rem;
-  color: #666;
+  color: var(--text-secondary);
 }
 .btn {
   width: 100%;
   padding: 1rem;
   border: none;
-  border-radius: 12px;
+  border-radius: var(--radius-sm);
   font-size: 1rem;
   font-weight: 600;
   cursor: pointer;
 }
 .btn.checkin {
-  background: #4caf50;
+  background: var(--success);
   color: white;
 }
 .btn.checkout {
-  background: #ff9800;
+  background: var(--warning);
   color: white;
 }
 .btn.switch {
-  background: #2196f3;
+  background: var(--primary);
   color: white;
 }
 .btn:hover {
@@ -301,7 +301,7 @@ h2 {
 .back-link {
   display: block;
   margin-top: 1rem;
-  color: #999;
+  color: var(--text-muted);
   background: none;
   border: none;
   cursor: pointer;
@@ -314,10 +314,10 @@ h2 {
 .error-card button {
   margin-top: 1rem;
   padding: 0.5rem 1rem;
-  background: #4caf50;
+  background: var(--success);
   color: white;
   border: none;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   cursor: pointer;
 }
 .leave-status {
@@ -327,31 +327,31 @@ h2 {
   gap: 0.5rem;
   margin-bottom: 1rem;
   padding: 1rem;
-  background: #e3f2fd;
-  border-radius: 10px;
+  background: var(--primary-light);
+  border-radius: var(--radius);
 }
 .leave-icon {
   font-size: 1.5rem;
 }
 .leave-text {
   font-weight: 600;
-  color: #1565c0;
+  color: var(--primary-dark);
 }
 .leave-remaining {
   font-size: 0.8rem;
-  color: #1565c0;
+  color: var(--primary-dark);
 }
 .btn.leave-btn {
   background: white;
-  color: #2196f3;
-  border: 2px solid #2196f3;
+  color: var(--primary);
+  border: 2px solid var(--primary);
   margin-bottom: 0.5rem;
 }
 .btn.leave-btn:hover {
-  background: #e3f2fd;
+  background: var(--primary-light);
 }
 .btn.return {
-  background: #2196f3;
+  background: var(--primary);
   color: white;
 }
 </style>
