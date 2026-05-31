@@ -172,81 +172,115 @@ onUnmounted(() => {
   margin: 0 auto;
   padding: 1rem;
 }
+
 .status-card {
   background: white;
-  border-radius: 12px;
+  border-radius: var(--radius);
   padding: 1.25rem;
   margin-bottom: 1rem;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+  box-shadow: var(--shadow-sm);
   display: flex;
   justify-content: space-between;
   align-items: center;
+  transition: all var(--transition-slow);
+  border: 1px solid var(--border);
 }
+
+.status-card:hover {
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
+}
+
 .status-card.checked-in {
-  border-left: 4px solid #4caf50;
+  border-left: 4px solid var(--success);
 }
+
 .status-info h3 {
   margin: 0 0 0.25rem;
-  color: #4caf50;
+  color: var(--success);
 }
+
 .status-info p {
   margin: 0;
   font-size: 0.875rem;
-  color: #666;
+  color: var(--text-secondary);
 }
+
 .today-total {
   text-align: center;
 }
+
 .today-total .label {
   display: block;
   font-size: 0.75rem;
-  color: #999;
+  color: var(--text-muted);
 }
+
 .today-total .value {
   font-size: 1.25rem;
   font-weight: bold;
-  color: #333;
+  background: var(--gradient);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
 }
+
 .today-info {
-  color: #666;
+  color: var(--text-secondary);
   font-size: 0.875rem;
 }
+
 .filters {
   display: flex;
   gap: 0.5rem;
   margin-bottom: 1rem;
 }
+
 .filters button {
   padding: 0.5rem 1rem;
-  border: 1px solid #ddd;
+  border: 1px solid var(--border);
   border-radius: 20px;
   background: white;
   cursor: pointer;
   font-size: 0.8rem;
+  transition: all var(--transition-normal);
 }
+
+.filters button:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
 .filters button.active {
-  background: #4caf50;
+  background: var(--gradient);
   color: white;
-  border-color: #4caf50;
+  border-color: transparent;
 }
+
 .seat-list {
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
 }
+
 .seat-row {
   display: flex;
   align-items: center;
   background: white;
   border-radius: 10px;
   padding: 0.875rem 1rem;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+  box-shadow: var(--shadow-sm);
   cursor: pointer;
   gap: 1rem;
+  transition: all var(--transition-slow);
+  border: 1px solid var(--border);
 }
+
 .seat-row:hover {
-  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
 }
+
 .seat-icon {
   width: 40px;
   height: 40px;
@@ -257,25 +291,32 @@ onUnmounted(() => {
   font-size: 0.75rem;
   font-weight: bold;
 }
+
 .seat-icon.free {
-  background: #f5f5f5;
-  color: #999;
+  background: var(--bg);
+  color: var(--text-muted);
 }
+
 .seat-icon.occupied {
-  background: #e8f5e9;
-  color: #2e7d32;
+  background: var(--success-light);
+  color: var(--success-dark);
 }
+
 .seat-info {
   flex: 1;
 }
+
 .seat-name {
   font-weight: 600;
   font-size: 0.95rem;
+  color: var(--text);
 }
+
 .seat-meta {
   font-size: 0.75rem;
-  color: #999;
+  color: var(--text-muted);
 }
+
 .seat-status {
   font-size: 0.8rem;
   flex-shrink: 0;
@@ -284,95 +325,118 @@ onUnmounted(() => {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
 .status-occupied {
-  color: #4caf50;
+  color: var(--success);
   font-weight: 500;
 }
+
 .status-free {
-  color: #ccc;
+  color: var(--text-muted);
 }
+
 .my-seat-section {
   margin-bottom: 1rem;
 }
+
 .my-seat-section-title {
   font-size: 0.8rem;
   font-weight: 600;
-  color: #999;
+  color: var(--text-muted);
   margin-bottom: 0.5rem;
   text-transform: uppercase;
   letter-spacing: 0.5px;
 }
+
 .my-seat-card {
   display: flex;
   align-items: center;
   background: white;
   border-radius: 10px;
   padding: 0.875rem 1rem;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+  box-shadow: var(--shadow-sm);
   cursor: pointer;
   gap: 0.75rem;
+  transition: all var(--transition-slow);
+  border: 1px solid var(--border);
 }
+
 .my-seat-card:hover {
-  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
 }
+
 .my-seat-card.checked-in-card {
-  border-left: 4px solid #4caf50;
+  border-left: 4px solid var(--success);
 }
+
 .my-seat-card.fixed-card {
-  border-left: 4px solid #2196f3;
+  border-left: 4px solid var(--primary);
 }
+
 .my-seat-icon {
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  background: #e8f5e9;
+  background: var(--success-light);
   display: flex;
   align-items: center;
   justify-content: center;
   position: relative;
 }
+
 .my-seat-icon.fixed-icon {
-  background: #e3f2fd;
-  color: #1565c0;
+  background: var(--primary-light);
+  color: var(--primary-dark);
   font-size: 0.7rem;
   font-weight: bold;
 }
+
 .pulse-dot {
   width: 12px;
   height: 12px;
   border-radius: 50%;
-  background: #4caf50;
+  background: var(--success);
   animation: pulse 2s infinite;
 }
+
 @keyframes pulse {
   0%, 100% { opacity: 1; }
   50% { opacity: 0.5; }
 }
+
 .my-seat-info {
   flex: 1;
   min-width: 0;
 }
+
 .my-seat-name {
   font-weight: 600;
   font-size: 0.95rem;
+  color: var(--text);
 }
+
 .my-seat-meta {
   font-size: 0.75rem;
-  color: #999;
+  color: var(--text-muted);
 }
+
 .my-seat-action {
   font-size: 0.8rem;
-  color: #4caf50;
+  color: var(--success);
   font-weight: 500;
   flex-shrink: 0;
 }
+
 .my-seat-card.leave-card {
-  border-left: 4px solid #ff9800;
+  border-left: 4px solid var(--warning);
 }
+
 .leave-dot {
   font-size: 1.2rem;
 }
+
 .leave-meta {
-  color: #e65100 !important;
+  color: var(--warning-dark) !important;
 }
 </style>
