@@ -2,10 +2,15 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link id="favicon" rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link id="favicon" rel="icon" href="/favicon.svg" />
     <script>
-      fetch('/api/logo', { method: 'HEAD' }).then(r => {
-        if (r.ok) document.getElementById('favicon').href = '/api/logo'
+      fetch('/api/logo').then(r => {
+        if (r.ok) {
+          const ext = r.headers.get('content-type') || ''
+          const link = document.getElementById('favicon')
+          link.type = ext
+          link.href = '/api/logo'
+        }
       }).catch(() => {})
     </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
