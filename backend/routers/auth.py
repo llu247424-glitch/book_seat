@@ -1,3 +1,4 @@
+from datetime import timedelta
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 from database import get_db
@@ -7,13 +8,16 @@ from auth import verify_password, hash_password, create_access_token, get_curren
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
 
+REMEMBER_ME_DAYS = 7
+
 
 @router.post("/login", response_model=Token)
 def login(request: LoginRequest, db: Session = Depends(get_db)):
     user = db.query(User).filter(User.username == request.username).first()
     if not user or not verify_password(request.password, user.password_hash):
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid credentials")
-    token = create_access_token(data={"sub": user.id})
+    expires = timedelta(days=REMEMBER_ME_DAYS) if request.remember_me else None
+    token = create_access_token(data={"sub": user.id}, expires_delta=expires)
     return {"access_token": token, "token_type": "bearer"}
 
 

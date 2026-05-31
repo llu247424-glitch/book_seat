@@ -11,6 +11,12 @@
           <label>密码</label>
           <input v-model="password" type="password" required placeholder="请输入密码" />
         </div>
+        <div class="form-group remember">
+          <label class="checkbox-label">
+            <input v-model="rememberMe" type="checkbox" />
+            <span>7 天内免登录</span>
+          </label>
+        </div>
         <p v-if="error" class="error">{{ error }}</p>
         <button type="submit" :disabled="loading">
           {{ loading ? '登录中...' : '登录' }}
@@ -30,6 +36,7 @@ const auth = useAuthStore()
 
 const username = ref('')
 const password = ref('')
+const rememberMe = ref(false)
 const error = ref('')
 const loading = ref(false)
 
@@ -37,7 +44,7 @@ async function handleLogin() {
   loading.value = true
   error.value = ''
   try {
-    await auth.login(username.value, password.value)
+    await auth.login(username.value, password.value, rememberMe.value)
     const redirect = localStorage.getItem('redirectAfterLogin') || '/'
     localStorage.removeItem('redirectAfterLogin')
     router.push(redirect)
@@ -112,5 +119,21 @@ button:disabled {
   color: #e53935;
   font-size: 0.875rem;
   text-align: center;
+}
+.remember {
+  margin-bottom: 0.5rem;
+}
+.checkbox-label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  cursor: pointer;
+  font-size: 0.875rem;
+  color: #666;
+}
+.checkbox-label input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  accent-color: #4caf50;
 }
 </style>

@@ -10,8 +10,8 @@ export const useAuthStore = defineStore('auth', () => {
   const isAdmin = computed(() => user.value?.role === 'admin' || user.value?.role === 'superadmin')
   const isSuperAdmin = computed(() => user.value?.role === 'superadmin')
 
-  async function login(username, password) {
-    const res = await api.post('/api/auth/login', { username, password })
+  async function login(username, password, rememberMe = false) {
+    const res = await api.post('/api/auth/login', { username, password, remember_me: rememberMe })
     token.value = res.data.access_token
     localStorage.setItem('token', token.value)
     await fetchUser()

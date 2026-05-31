@@ -11,6 +11,7 @@ class Token(BaseModel):
 class LoginRequest(BaseModel):
     username: str
     password: str
+    remember_me: bool = False
 
 
 class ChangePasswordRequest(BaseModel):
