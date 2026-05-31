@@ -42,14 +42,14 @@ const tab = ref('users')
 .tabs button {
   flex: 1;
   padding: 0.75rem;
-  border: 1px solid #ddd;
-  border-radius: 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
   background: white;
   cursor: pointer;
 }
 .tabs button.active {
-  background: #4caf50;
+  background: var(--success);
   color: white;
-  border-color: #4caf50;
+  border-color: var(--success);
 }
 </style>
