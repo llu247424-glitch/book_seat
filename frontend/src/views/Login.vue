@@ -63,21 +63,29 @@ async function handleLogin() {
   justify-content: center;
   align-items: center;
   min-height: 100vh;
-  background: #f5f5f5;
+  background: var(--bg);
 }
+
 .login-card {
   background: white;
   padding: 2rem;
-  border-radius: 12px;
-  box-shadow: 0 2px 12px rgba(0,0,0,0.1);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-lg);
   width: 100%;
   max-width: 360px;
+  transition: box-shadow var(--transition-slow);
 }
+
+.login-card:hover {
+  box-shadow: var(--shadow-xl);
+}
+
 h2 {
   text-align: center;
   margin-bottom: 1.5rem;
-  color: #333;
+  color: var(--text);
 }
+
 .login-logo {
   display: block;
   max-width: 120px;
@@ -85,63 +93,80 @@ h2 {
   margin: 0 auto 1rem;
   object-fit: contain;
 }
+
 .form-group {
   margin-bottom: 1rem;
 }
+
 label {
   display: block;
   margin-bottom: 0.25rem;
   font-size: 0.875rem;
-  color: #666;
+  color: var(--text-secondary);
 }
+
 input {
   width: 100%;
   padding: 0.75rem;
-  border: 1px solid #ddd;
-  border-radius: 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
   font-size: 1rem;
   box-sizing: border-box;
+  transition: all var(--transition-normal);
 }
+
 input:focus {
   outline: none;
-  border-color: #4caf50;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
 }
+
 button {
   width: 100%;
   padding: 0.75rem;
-  background: #4caf50;
+  background: var(--gradient);
   color: white;
   border: none;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   font-size: 1rem;
   cursor: pointer;
   margin-top: 0.5rem;
+  transition: all var(--transition-normal);
 }
+
 button:hover {
-  background: #43a047;
+  opacity: 0.9;
+  transform: scale(0.98);
 }
+
 button:disabled {
-  background: #ccc;
+  background: var(--border);
+  cursor: not-allowed;
+  transform: none;
 }
+
 .error {
-  color: #e53935;
+  color: var(--error);
   font-size: 0.875rem;
   text-align: center;
 }
+
 .remember {
   margin-bottom: 0.5rem;
 }
+
 .checkbox-label {
   display: flex;
   align-items: center;
   gap: 0.5rem;
   cursor: pointer;
   font-size: 0.875rem;
-  color: #666;
+  color: var(--text-secondary);
 }
+
 .checkbox-label input[type="checkbox"] {
   width: 16px;
   height: 16px;
-  accent-color: #4caf50;
+  accent-color: var(--primary);
 }
 </style>
