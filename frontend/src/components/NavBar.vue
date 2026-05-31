@@ -101,7 +101,7 @@ async function handleChangePassword() {
   align-items: center;
   padding: 0.75rem 1.5rem;
   background: white;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  box-shadow: var(--shadow-md);
   gap: 1.5rem;
   flex-wrap: wrap;
 }
@@ -112,7 +112,10 @@ async function handleChangePassword() {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  color: #4caf50;
+  background: var(--gradient);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
   white-space: nowrap;
 }
 
@@ -130,14 +133,32 @@ async function handleChangePassword() {
 
 .nav-links a {
   text-decoration: none;
-  color: #666;
+  color: var(--text-secondary);
   font-size: 0.875rem;
   white-space: nowrap;
+  position: relative;
+  padding-bottom: 4px;
+  transition: color var(--transition-fast);
+}
+
+.nav-links a:hover {
+  color: var(--text);
 }
 
 .nav-links a.router-link-active {
-  color: #4caf50;
+  color: var(--primary);
   font-weight: bold;
+}
+
+.nav-links a.router-link-active::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--gradient);
+  border-radius: 1px;
 }
 
 .nav-user {
@@ -156,12 +177,19 @@ async function handleChangePassword() {
 
 .nav-user button {
   padding: 0.375rem 0.75rem;
-  background: #f5f5f5;
-  border: 1px solid #ddd;
+  background: var(--bg);
+  border: 1px solid var(--border);
   border-radius: 6px;
   cursor: pointer;
   font-size: 0.8rem;
   white-space: nowrap;
+  transition: all var(--transition-normal);
+}
+
+.nav-user button:hover {
+  background: var(--primary-light);
+  border-color: var(--primary);
+  color: var(--primary);
 }
 
 /* Hamburger button - hidden on desktop */
@@ -181,7 +209,7 @@ async function handleChangePassword() {
   display: block;
   width: 100%;
   height: 2px;
-  background: #333;
+  background: var(--text);
   position: absolute;
   left: 0;
   transition: all 0.3s ease;
@@ -214,19 +242,26 @@ async function handleChangePassword() {
 
 .password-form input {
   padding: 0.75rem;
-  border: 1px solid #ddd;
-  border-radius: 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
   font-size: 0.9rem;
+  transition: all var(--transition-normal);
+}
+
+.password-form input:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
 }
 
 .error {
-  color: #e53935;
+  color: var(--error);
   font-size: 0.8rem;
   margin: 0;
 }
 
 .success {
-  color: #4caf50;
+  color: var(--success);
   font-size: 0.8rem;
   margin: 0;
 }
@@ -254,7 +289,7 @@ async function handleChangePassword() {
     flex-direction: column;
     gap: 0;
     order: 3;
-    border-top: 1px solid #eee;
+    border-top: 1px solid var(--border);
     padding-top: 0.5rem;
   }
 
@@ -264,11 +299,11 @@ async function handleChangePassword() {
 
   .nav-links a {
     padding: 0.625rem 0.5rem;
-    border-radius: 8px;
+    border-radius: var(--radius-sm);
   }
 
   .nav-links a:hover {
-    background: #f5f5f5;
+    background: var(--bg);
   }
 
   .nav-user {
