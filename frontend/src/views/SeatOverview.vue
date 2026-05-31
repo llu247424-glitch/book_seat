@@ -88,18 +88,28 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue'
-import { useRouter } from 'vue-router'
+import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
+import { useRouter, useRoute } from 'vue-router'
 import NavBar from '../components/NavBar.vue'
 import { useAuthStore } from '../stores/auth'
+import { formatTime } from '../utils/format'
 import api from '../api'
 
 const auth = useAuthStore()
 
 const router = useRouter()
+const route = useRoute()
 const seats = ref([])
 const status = ref({ is_checked_in: false, today_total_minutes: 0 })
 const filter = ref('all')
+let pollTimer = null
+
+// 从签到页面返回时立即刷新数据
+watch(() => route.path, (newPath) => {
+  if (newPath === '/') {
+    loadData()
+  }
+})
 
 const filterOptions = [
   { key: 'all', label: '全部' },
@@ -120,13 +130,6 @@ const myFixedSeat = computed(() => {
   return seats.value.find(s => s.seat_type === 'fixed' && s.assigned_user_id === auth.user?.id) || null
 })
 
-function formatTime(minutes) {
-  if (!minutes) return '0min'
-  const h = Math.floor(minutes / 60)
-  const m = minutes % 60
-  return h > 0 ? `${h}h ${m}min` : `${m}min`
-}
-
 function goToCheckin(seat) {
   router.push(`/checkin?token=${seat.token}`)
 }
@@ -140,13 +143,26 @@ function goToCheckinBySeatId(seatId) {
   }
 }
 
-onMounted(async () => {
+async function loadData() {
   const [seatsRes, statusRes] = await Promise.all([
     api.get('/api/seats'),
     api.get('/api/checkin/status'),
   ])
   seats.value = seatsRes.data
   status.value = statusRes.data
+}
+
+onMounted(() => {
+  loadData()
+  // 每 30 秒轮询一次座位状态
+  pollTimer = setInterval(loadData, 30000)
+})
+
+onUnmounted(() => {
+  if (pollTimer) {
+    clearInterval(pollTimer)
+    pollTimer = null
+  }
 })
 </script>
 

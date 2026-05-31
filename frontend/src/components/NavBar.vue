@@ -1,45 +1,49 @@
 <template>
   <nav class="navbar">
     <div class="nav-brand">QFNUACM实验室出勤系统</div>
-    <div class="nav-links">
-      <router-link to="/">座位</router-link>
-      <router-link to="/attendance">我的出勤</router-link>
-      <router-link to="/leaderboard">排行榜</router-link>
-      <router-link v-if="auth.isAdmin" to="/admin">管理</router-link>
+    <button class="hamburger" @click="menuOpen = !menuOpen" :class="{ active: menuOpen }">
+      <span></span><span></span><span></span>
+    </button>
+    <div class="nav-links" :class="{ open: menuOpen }">
+      <router-link to="/" @click="menuOpen = false">座位</router-link>
+      <router-link to="/attendance" @click="menuOpen = false">我的出勤</router-link>
+      <router-link to="/leaderboard" @click="menuOpen = false">排行榜</router-link>
+      <router-link v-if="auth.isAdmin" to="/admin" @click="menuOpen = false">管理</router-link>
     </div>
     <div class="nav-user">
-      <span>{{ auth.user?.name }}</span>
+      <span class="user-name">{{ auth.user?.name }}</span>
       <button @click="showPasswordModal = true">修改密码</button>
       <button @click="handleLogout">退出</button>
     </div>
   </nav>
 
   <!-- Change Password Modal -->
-  <div v-if="showPasswordModal" class="modal-overlay" @click.self="showPasswordModal = false">
-    <div class="modal">
-      <h3>修改密码</h3>
+  <BaseModal v-model="showPasswordModal" title="修改密码">
+    <div class="password-form">
       <input v-model="oldPassword" type="password" placeholder="当前密码" />
       <input v-model="newPassword" type="password" placeholder="新密码" />
       <input v-model="confirmPassword" type="password" placeholder="确认新密码" />
       <p v-if="passwordError" class="error">{{ passwordError }}</p>
       <p v-if="passwordSuccess" class="success">{{ passwordSuccess }}</p>
-      <div class="modal-actions">
-        <button class="cancel" @click="showPasswordModal = false">取消</button>
-        <button @click="handleChangePassword">保存</button>
-      </div>
     </div>
-  </div>
+    <template #actions>
+      <button class="cancel" @click="showPasswordModal = false">取消</button>
+      <button @click="handleChangePassword">保存</button>
+    </template>
+  </BaseModal>
 </template>
 
 <script setup>
 import { ref } from 'vue'
 import { useAuthStore } from '../stores/auth'
 import { useRouter } from 'vue-router'
+import BaseModal from './BaseModal.vue'
 import api from '../api'
 
 const auth = useAuthStore()
 const router = useRouter()
 
+const menuOpen = ref(false)
 const showPasswordModal = ref(false)
 const oldPassword = ref('')
 const newPassword = ref('')
@@ -94,40 +98,50 @@ async function handleChangePassword() {
   align-items: center;
   padding: 0.75rem 1.5rem;
   background: white;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
   gap: 1.5rem;
+  flex-wrap: wrap;
 }
+
 .nav-brand {
   font-weight: bold;
   font-size: 1.125rem;
   color: #4caf50;
+  white-space: nowrap;
 }
+
 .nav-links {
   display: flex;
   gap: 1rem;
   flex: 1;
 }
+
 .nav-links a {
   text-decoration: none;
   color: #666;
   font-size: 0.875rem;
+  white-space: nowrap;
 }
+
 .nav-links a.router-link-active {
   color: #4caf50;
   font-weight: bold;
 }
+
 .nav-user {
   display: flex;
   align-items: center;
   gap: 0.75rem;
   font-size: 0.875rem;
 }
-.nav-user span {
+
+.user-name {
   max-width: 120px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
 .nav-user button {
   padding: 0.375rem 0.75rem;
   background: #f5f5f5;
@@ -135,60 +149,123 @@ async function handleChangePassword() {
   border-radius: 6px;
   cursor: pointer;
   font-size: 0.8rem;
+  white-space: nowrap;
 }
-.modal-overlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(0,0,0,0.4);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 1000;
+
+/* Hamburger button - hidden on desktop */
+.hamburger {
+  display: none;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0.25rem;
+  width: 28px;
+  height: 24px;
+  position: relative;
+  flex-shrink: 0;
 }
-.modal {
-  background: white;
-  border-radius: 12px;
-  padding: 1.5rem;
+
+.hamburger span {
+  display: block;
   width: 100%;
-  max-width: 360px;
+  height: 2px;
+  background: #333;
+  position: absolute;
+  left: 0;
+  transition: all 0.3s ease;
+}
+
+.hamburger span:nth-child(1) { top: 2px; }
+.hamburger span:nth-child(2) { top: 11px; }
+.hamburger span:nth-child(3) { top: 20px; }
+
+.hamburger.active span:nth-child(1) {
+  top: 11px;
+  transform: rotate(45deg);
+}
+
+.hamburger.active span:nth-child(2) {
+  opacity: 0;
+}
+
+.hamburger.active span:nth-child(3) {
+  top: 11px;
+  transform: rotate(-45deg);
+}
+
+/* Password form inside modal */
+.password-form {
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
 }
-.modal h3 {
-  margin: 0;
-}
-.modal input {
+
+.password-form input {
   padding: 0.75rem;
   border: 1px solid #ddd;
   border-radius: 8px;
   font-size: 0.9rem;
 }
-.modal-actions {
-  display: flex;
-  gap: 0.5rem;
-}
-.modal-actions button {
-  flex: 1;
-  padding: 0.75rem;
-  border: none;
-  border-radius: 8px;
-  cursor: pointer;
-  background: #4caf50;
-  color: white;
-}
-.modal-actions button.cancel {
-  background: #f5f5f5;
-  color: #666;
-}
+
 .error {
   color: #e53935;
   font-size: 0.8rem;
   margin: 0;
 }
+
 .success {
   color: #4caf50;
   font-size: 0.8rem;
   margin: 0;
+}
+
+/* Mobile responsive */
+@media (max-width: 768px) {
+  .navbar {
+    padding: 0.75rem 1rem;
+    gap: 0.75rem;
+  }
+
+  .hamburger {
+    display: block;
+    order: 1;
+  }
+
+  .nav-brand {
+    order: 0;
+    flex: 1;
+  }
+
+  .nav-links {
+    display: none;
+    width: 100%;
+    flex-direction: column;
+    gap: 0;
+    order: 3;
+    border-top: 1px solid #eee;
+    padding-top: 0.5rem;
+  }
+
+  .nav-links.open {
+    display: flex;
+  }
+
+  .nav-links a {
+    padding: 0.625rem 0.5rem;
+    border-radius: 8px;
+  }
+
+  .nav-links a:hover {
+    background: #f5f5f5;
+  }
+
+  .nav-user {
+    order: 2;
+    gap: 0.5rem;
+  }
+
+  .user-name {
+    display: none;
+  }
 }
 </style>

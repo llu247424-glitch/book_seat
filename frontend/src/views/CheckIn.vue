@@ -72,8 +72,11 @@ import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import NavBar from '../components/NavBar.vue'
 import { useAuthStore } from '../stores/auth'
+import { formatTime } from '../utils/format'
+import { useConfirm } from '../composables/useConfirm'
 import api from '../api'
 
+const confirm = useConfirm()
 const route = useRoute()
 const router = useRouter()
 const auth = useAuthStore()
@@ -94,13 +97,6 @@ const isAssignedToMe = computed(() => seatInfo.value?.assigned_user_id === auth.
 const hasFixedSeat = computed(() => {
   return seatInfo.value?.seat_type === 'shared' && seatInfo.value?.user_has_fixed_seat
 })
-
-function formatTime(minutes) {
-  if (!minutes) return '0min'
-  const h = Math.floor(minutes / 60)
-  const m = minutes % 60
-  return h > 0 ? `${h}h ${m}min` : `${m}min`
-}
 
 function startLeaveCountdown() {
   if (leaveTimer) clearInterval(leaveTimer)
@@ -150,7 +146,7 @@ async function loadSeatInfo() {
 }
 
 async function handleCheckin() {
-  if (!confirm(`确认签到到 ${seatInfo.value.name}？`)) return
+  if (!await confirm(`确认签到到 ${seatInfo.value.name}？`)) return
   try {
     await api.post('/api/checkin', { seat_token: route.query.token })
     router.push('/')
@@ -172,7 +168,7 @@ async function handleStartLeave() {
     '',
     '是否继续？'
   ].join('\n')
-  if (!confirm(message)) return
+  if (!await confirm(message, { type: 'warning' })) return
   try {
     await api.post('/api/checkin', { seat_token: route.query.token })
     await loadSeatInfo()
@@ -182,7 +178,7 @@ async function handleStartLeave() {
 }
 
 async function handleReturnLeave() {
-  if (!confirm('确认返回？')) return
+  if (!await confirm('确认返回？')) return
   try {
     await api.post('/api/checkin', { seat_token: route.query.token })
     await loadSeatInfo()
@@ -192,7 +188,7 @@ async function handleReturnLeave() {
 }
 
 async function handleCheckout() {
-  if (!confirm('确认签退？')) return
+  if (!await confirm('确认签退？', { type: 'warning' })) return
   try {
     await api.post('/api/checkout', { seat_id: seatInfo.value.id })
     router.push('/')

@@ -169,6 +169,25 @@ cd /opt/book_seat && sudo git pull && sudo bash deploy.sh
 
 ## 近期更新
 
+### 2026-06-01
+
+#### ✨ 新增功能
+- **出勤记录导出** — 用户端和管理端均支持导出出勤记录为 CSV 文件
+- **排行榜优化** — 默认显示 Top 10，支持展开全部，底部固定显示"我的排名"
+- **座位状态自动刷新** — 座位概览页每 30 秒自动刷新，签到/签退后即时更新
+
+#### 🎨 UI 改进
+- **自定义确认弹窗** — 替代原生 `confirm()`，支持 primary/danger/warning 三种样式
+- **NavBar 移动端适配** — 窄屏自动折叠为汉堡菜单，优化移动端体验
+- **暗色模式清理** — 移除无效的暗色模式代码，统一全局样式变量
+
+#### 🏗️ 代码重构
+- **公共函数提取** — `formatTime`、`formatDateTime` 提取到 `utils/format.js`
+- **CSV 导出工具** — 提取通用 `exportCSV` 到 `utils/export.js`
+- **通用 Modal 组件** — 抽取 `BaseModal` 组件，统一弹窗样式
+- **Admin 页面拆分** — 1100 行拆分为 Users/Seats/Attendance 三个子组件
+- **清理脚手架残留** — 删除 Vite 默认样式和未使用的 HelloWorld 组件
+
 ### 2026-05-31
 
 #### ✨ 新增功能

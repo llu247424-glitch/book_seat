@@ -125,4 +125,4 @@ def get_leaderboard(db: Session, period: str) -> list[dict]:
         })
 
     results.sort(key=lambda x: (-x["attendance_rate"], -x["total_minutes"]))
-    return results[:5]
+    return results

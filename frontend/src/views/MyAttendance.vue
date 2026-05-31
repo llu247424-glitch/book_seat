@@ -42,7 +42,10 @@
       </div>
 
       <div class="history">
-        <h3>签到记录</h3>
+        <div class="history-header">
+          <h3>签到记录</h3>
+          <button class="btn-export" @click="handleExport">导出 CSV</button>
+        </div>
         <!-- 今日实时数据（如果不在已计算记录中） -->
         <div v-if="todayMinutes > 0 && !todayInRecords" class="history-row today">
           <span class="date">{{ todayStr }} (实时)</span>
@@ -64,35 +67,35 @@
     </div>
 
     <!-- Day Detail Modal -->
-    <div v-if="showDayDetail" class="modal-overlay" @click.self="showDayDetail = false">
-      <div class="modal">
-        <h3>{{ selectedDate }} 出勤详情</h3>
-        <div v-if="daySessions.length > 0">
-          <table class="detail-table">
-            <thead>
-              <tr><th>签到时间</th><th>座位</th><th>签退时间</th></tr>
-            </thead>
-            <tbody>
-              <tr v-for="s in daySessions" :key="s.id">
-                <td>{{ formatDT(s.check_in_time) }}</td>
-                <td>{{ s.seat_name }}</td>
-                <td>{{ s.check_out_time ? formatDT(s.check_out_time) : '下一秒' }}</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-        <p v-else class="empty-hint">当天无签到记录</p>
-        <div class="modal-actions">
-          <button @click="showDayDetail = false">关闭</button>
-        </div>
+    <BaseModal v-model="showDayDetail" :title="selectedDate + ' 出勤详情'">
+      <div v-if="daySessions.length > 0">
+        <table class="detail-table">
+          <thead>
+            <tr><th>签到时间</th><th>座位</th><th>签退时间</th></tr>
+          </thead>
+          <tbody>
+            <tr v-for="s in daySessions" :key="s.id">
+              <td>{{ formatDateTime(s.check_in_time) }}</td>
+              <td>{{ s.seat_name }}</td>
+              <td>{{ s.check_out_time ? formatDateTime(s.check_out_time) : '下一秒' }}</td>
+            </tr>
+          </tbody>
+        </table>
       </div>
-    </div>
+      <p v-else class="empty-hint">当天无签到记录</p>
+      <template #actions>
+        <button @click="showDayDetail = false">关闭</button>
+      </template>
+    </BaseModal>
   </div>
 </template>
 
 <script setup>
 import { ref, computed, onMounted } from 'vue'
 import NavBar from '../components/NavBar.vue'
+import BaseModal from '../components/BaseModal.vue'
+import { formatTime, formatDateTime } from '../utils/format'
+import { exportCSV } from '../utils/export'
 import api from '../api'
 
 const records = ref([])
@@ -169,27 +172,12 @@ const calendarDays = computed(() => {
   return days
 })
 
-function formatTime(minutes) {
-  if (!minutes) return '0min'
-  const h = Math.floor(minutes / 60)
-  const m = minutes % 60
-  return h > 0 ? `${h}h ${m}min` : `${m}min`
-}
-
 function prevMonth() {
   currentDate.value = new Date(currentDate.value.getFullYear(), currentDate.value.getMonth() - 1, 1)
 }
 
 function nextMonth() {
   currentDate.value = new Date(currentDate.value.getFullYear(), currentDate.value.getMonth() + 1, 1)
-}
-
-function formatDT(dt) {
-  if (!dt) return ''
-  // 后端返回的是UTC时间，需要添加Z后缀确保正确解析为UTC
-  const utcStr = dt.endsWith('Z') ? dt : dt + 'Z'
-  const d = new Date(utcStr)
-  return d.toLocaleString('zh-CN', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' })
 }
 
 async function openDayDetail(dateStr) {
@@ -201,6 +189,17 @@ async function openDayDetail(dateStr) {
   } catch (e) {
     daySessions.value = []
   }
+}
+
+function handleExport() {
+  const month = monthLabel.value
+  const rows = records.value.map(r => [
+    r.date,
+    `${r.total_minutes}分钟`,
+    r.is_valid ? '有效' : '无效',
+    r.bonus ? `+${r.bonus}` : '',
+  ])
+  exportCSV(`出勤记录_${month}`, ['日期', '时长', '状态', '奖励'], rows)
 }
 
 onMounted(async () => {
@@ -309,8 +308,26 @@ onMounted(async () => {
 .day.today {
   border: 2px solid #4caf50;
 }
-.history h3 {
+.history-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
   margin-bottom: 0.75rem;
+}
+.history-header h3 {
+  margin: 0;
+}
+.btn-export {
+  padding: 0.375rem 0.75rem;
+  background: #e3f2fd;
+  color: #1565c0;
+  border: 1px solid #90caf9;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.8rem;
+}
+.btn-export:hover {
+  background: #bbdefb;
 }
 .history-row {
   display: flex;
@@ -358,30 +375,6 @@ onMounted(async () => {
   background: #e8f5e9;
   border-radius: 8px;
 }
-.modal-overlay {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: rgba(0,0,0,0.5);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 100;
-}
-.modal {
-  background: white;
-  border-radius: 12px;
-  padding: 1.5rem;
-  max-width: 420px;
-  width: 90%;
-  box-shadow: 0 8px 24px rgba(0,0,0,0.15);
-}
-.modal h3 {
-  margin: 0 0 1rem 0;
-  font-size: 1.1rem;
-}
 .detail-table {
   width: 100%;
   border-collapse: collapse;
@@ -403,19 +396,5 @@ onMounted(async () => {
   color: #999;
   padding: 1.5rem;
   font-size: 0.85rem;
-}
-.modal-actions {
-  margin-top: 1rem;
-  display: flex;
-  justify-content: flex-end;
-}
-.modal-actions button {
-  padding: 0.5rem 1.5rem;
-  background: #4caf50;
-  color: white;
-  border: none;
-  border-radius: 8px;
-  cursor: pointer;
-  font-size: 0.9rem;
 }
 </style>

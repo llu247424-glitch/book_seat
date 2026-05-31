@@ -5,6 +5,7 @@ __pycache__/
 dist/
 .env
 .superpowers/
+.claude/
 venv/
 docs/
 test_e2e.py
