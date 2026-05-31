@@ -276,36 +276,36 @@ onMounted(async () => {
 }
 .date-filter input {
   padding: 0.5rem;
-  border: 1px solid #ddd;
-  border-radius: 6px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
 }
 .date-filter button {
   padding: 0.5rem 1rem;
-  background: #4caf50;
+  background: var(--success);
   color: white;
   border: none;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   cursor: pointer;
 }
 .btn-export {
-  background: #e3f2fd !important;
-  color: #1565c0 !important;
-  border: 1px solid #90caf9 !important;
+  background: var(--primary-light) !important;
+  color: var(--primary-dark) !important;
+  border: 1px solid var(--primary) !important;
 }
 .btn-export:hover {
-  background: #bbdefb !important;
+  background: var(--primary) !important;
 }
 .btn-clear {
   padding: 0.5rem 1rem;
-  background: #ffebee;
-  color: #c62828;
-  border: 1px solid #ef9a9a;
-  border-radius: 6px;
+  background: var(--error-light);
+  color: var(--error-dark);
+  border: 1px solid var(--error);
+  border-radius: var(--radius-sm);
   cursor: pointer;
   font-size: 0.85rem;
 }
 .btn-clear:hover {
-  background: #ffcdd2;
+  background: var(--error-light);
 }
 .sub-tabs {
   display: flex;
@@ -315,16 +315,16 @@ onMounted(async () => {
 .sub-tabs button {
   flex: 1;
   padding: 0.5rem;
-  border: 1px solid #ddd;
-  border-radius: 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
   background: white;
   cursor: pointer;
   font-size: 0.85rem;
 }
 .sub-tabs button.active {
-  background: #e8f5e9;
-  color: #2e7d32;
-  border-color: #4caf50;
+  background: var(--success-light);
+  color: var(--success-dark);
+  border-color: var(--success);
 }
 .query-row {
   display: flex;
@@ -338,8 +338,8 @@ onMounted(async () => {
 .search-input-wrap input {
   width: 100%;
   padding: 0.5rem;
-  border: 1px solid #ddd;
-  border-radius: 6px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
   font-size: 0.9rem;
   box-sizing: border-box;
 }
@@ -349,13 +349,13 @@ onMounted(async () => {
   left: 0;
   right: 0;
   background: white;
-  border: 1px solid #ddd;
+  border: 1px solid var(--border);
   border-top: none;
-  border-radius: 0 0 8px 8px;
+  border-radius: 0 0 var(--radius) var(--radius);
   max-height: 150px;
   overflow-y: auto;
   z-index: 10;
-  box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+  box-shadow: var(--shadow-md);
 }
 .suggestion-item {
   padding: 0.5rem 0.75rem;
@@ -363,28 +363,28 @@ onMounted(async () => {
   font-size: 0.85rem;
 }
 .suggestion-item:hover {
-  background: #f5f5f5;
+  background: var(--bg);
 }
 .clear-btn {
   background: none;
   border: none;
-  color: #999;
+  color: var(--text-muted);
   cursor: pointer;
   font-size: 1rem;
   padding: 0;
   line-height: 1;
 }
 .clear-btn:hover {
-  color: #e53935;
+  color: var(--error);
 }
 .list-row {
   display: flex;
   align-items: center;
   background: white;
   padding: 0.875rem 1rem;
-  border-radius: 10px;
+  border-radius: var(--radius);
   margin-bottom: 0.5rem;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+  box-shadow: var(--shadow-sm);
 }
 .row-info {
   flex: 1;
@@ -400,23 +400,23 @@ onMounted(async () => {
 }
 .row-info .meta {
   font-size: 0.75rem;
-  color: #999;
+  color: var(--text-muted);
 }
 .user-summary {
   display: flex;
   gap: 1.5rem;
   padding: 0.75rem 1rem;
-  background: #e8f5e9;
-  border-radius: 8px;
+  background: var(--success-light);
+  border-radius: var(--radius);
   margin-bottom: 1rem;
   font-size: 0.85rem;
-  color: #2e7d32;
+  color: var(--success-dark);
 }
 .history-table-wrap {
   max-height: 400px;
   overflow-y: auto;
-  border: 1px solid #eee;
-  border-radius: 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
 }
 .history-table {
   width: 100%;
@@ -424,7 +424,7 @@ onMounted(async () => {
   font-size: 0.8rem;
 }
 .history-table th {
-  background: #f5f5f5;
+  background: var(--bg);
   padding: 0.5rem 0.75rem;
   text-align: left;
   font-weight: 600;
@@ -433,14 +433,14 @@ onMounted(async () => {
 }
 .history-table td {
   padding: 0.4rem 0.75rem;
-  border-top: 1px solid #f0f0f0;
+  border-top: 1px solid var(--border);
 }
 .history-table tr:hover td {
-  background: #fafafa;
+  background: var(--bg);
 }
 .empty-hint {
   text-align: center;
-  color: #999;
+  color: var(--text-muted);
   padding: 1.5rem;
   font-size: 0.85rem;
 }
