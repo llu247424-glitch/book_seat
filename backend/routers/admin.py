@@ -453,8 +453,14 @@ def get_seat_qrcode(seat_id: int, request: Request, admin: User = Depends(requir
     if not seat:
         raise HTTPException(status_code=404, detail="Seat not found")
 
-    # 优先使用环境变量，否则从请求头自动检测
-    base_url = BASE_URL if BASE_URL != "http://localhost:5173" else f"{request.url.scheme}://{request.headers.get('host', 'localhost')}"
+    # 优先使用环境变量，否则从请求头自动检测（支持反向代理）
+    if BASE_URL != "http://localhost:5173":
+        base_url = BASE_URL
+    else:
+        # 支持反向代理的 X-Forwarded-* 头
+        scheme = request.headers.get("x-forwarded-proto", request.url.scheme)
+        host = request.headers.get("x-forwarded-host", request.headers.get("host", "localhost"))
+        base_url = f"{scheme}://{host}"
     url = f"{base_url}/checkin?token={seat.token}"
     qr = qrcode.QRCode(version=1, box_size=10, border=5)
     qr.add_data(url)
@@ -491,8 +497,14 @@ def batch_qrcode(request: Request, admin: User = Depends(require_admin), db: Ses
     if not seats:
         raise HTTPException(status_code=400, detail="没有座位可导出")
 
-    # 优先使用环境变量，否则从请求头自动检测
-    base_url = BASE_URL if BASE_URL != "http://localhost:5173" else f"{request.url.scheme}://{request.headers.get('host', 'localhost')}"
+    # 优先使用环境变量，否则从请求头自动检测（支持反向代理）
+    if BASE_URL != "http://localhost:5173":
+        base_url = BASE_URL
+    else:
+        # 支持反向代理的 X-Forwarded-* 头
+        scheme = request.headers.get("x-forwarded-proto", request.url.scheme)
+        host = request.headers.get("x-forwarded-host", request.headers.get("host", "localhost"))
+        base_url = f"{scheme}://{host}"
 
     def generate_labeled_qr(seat):
         url = f"{base_url}/checkin?token={seat.token}"
