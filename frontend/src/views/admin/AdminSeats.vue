@@ -211,37 +211,37 @@ onMounted(() => {
 .btn-add {
   width: 100%;
   padding: 0.75rem;
-  background: #e8f5e9;
+  background: var(--success-light);
   color: #2e7d32;
-  border: 2px dashed #4caf50;
-  border-radius: 10px;
+  border: 2px dashed var(--success);
+  border-radius: var(--radius);
   cursor: pointer;
   margin-bottom: 1rem;
   font-size: 0.9rem;
 }
 .btn-batch {
   padding: 0.75rem 1rem;
-  background: #e3f2fd;
-  color: #1565c0;
-  border: 1px solid #90caf9;
-  border-radius: 10px;
+  background: var(--primary-light);
+  color: var(--primary-dark);
+  border: 1px solid var(--primary-border);
+  border-radius: var(--radius);
   cursor: pointer;
   font-size: 0.9rem;
 }
 .form-card {
   background: white;
-  border-radius: 12px;
+  border-radius: var(--radius);
   padding: 1.25rem;
   margin-bottom: 1rem;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+  box-shadow: var(--shadow-sm);
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
 }
 .form-card input, .form-card select {
   padding: 0.75rem;
-  border: 1px solid #ddd;
-  border-radius: 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
   font-size: 0.9rem;
 }
 .user-search {
@@ -257,13 +257,13 @@ onMounted(() => {
   left: 0;
   right: 0;
   background: white;
-  border: 1px solid #ddd;
+  border: 1px solid var(--border);
   border-top: none;
-  border-radius: 0 0 8px 8px;
+  border-radius: 0 0 var(--radius-sm) var(--radius-sm);
   max-height: 150px;
   overflow-y: auto;
   z-index: 10;
-  box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+  box-shadow: var(--shadow-md);
 }
 .suggestion-item {
   padding: 0.5rem 0.75rem;
@@ -271,11 +271,11 @@ onMounted(() => {
   font-size: 0.85rem;
 }
 .suggestion-item:hover {
-  background: #f5f5f5;
+  background: var(--bg);
 }
 .selected-user {
   font-size: 0.8rem;
-  color: #4caf50;
+  color: var(--success);
   margin: 0;
   display: flex;
   align-items: center;
@@ -284,14 +284,14 @@ onMounted(() => {
 .clear-btn {
   background: none;
   border: none;
-  color: #999;
+  color: var(--text-muted);
   cursor: pointer;
   font-size: 1rem;
   padding: 0;
   line-height: 1;
 }
 .clear-btn:hover {
-  color: #e53935;
+  color: var(--error);
 }
 .form-actions {
   display: flex;
@@ -301,23 +301,23 @@ onMounted(() => {
   flex: 1;
   padding: 0.75rem;
   border: none;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   cursor: pointer;
-  background: #4caf50;
+  background: var(--success);
   color: white;
 }
 .form-actions button.cancel {
-  background: #f5f5f5;
-  color: #666;
+  background: var(--bg);
+  color: var(--text-secondary);
 }
 .list-row {
   display: flex;
   align-items: center;
   background: white;
   padding: 0.875rem 1rem;
-  border-radius: 10px;
+  border-radius: var(--radius);
   margin-bottom: 0.5rem;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+  box-shadow: var(--shadow-sm);
 }
 .row-info {
   flex: 1;
@@ -333,7 +333,7 @@ onMounted(() => {
 }
 .row-info .meta {
   font-size: 0.75rem;
-  color: #999;
+  color: var(--text-muted);
 }
 .row-actions {
   display: flex;
@@ -342,18 +342,18 @@ onMounted(() => {
 }
 .row-actions button {
   padding: 0.375rem 0.75rem;
-  border: 1px solid #ddd;
-  border-radius: 6px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
   background: white;
   cursor: pointer;
   font-size: 0.75rem;
 }
 .row-actions button.danger {
-  color: #e53935;
-  border-color: #e53935;
+  color: var(--error);
+  border-color: var(--error);
 }
 .row-actions button.warning {
-  color: #e65100;
-  border-color: #e65100;
+  color: var(--warning);
+  border-color: var(--warning);
 }
 </style>
