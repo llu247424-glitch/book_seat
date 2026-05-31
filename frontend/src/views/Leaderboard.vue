@@ -92,46 +92,66 @@ onMounted(load)
   margin: 0 auto;
   padding: 1rem;
 }
+
 .period-toggle {
   display: flex;
   gap: 0.5rem;
   margin-bottom: 1.5rem;
 }
+
 .period-toggle button {
   flex: 1;
   padding: 0.75rem;
-  border: 1px solid #ddd;
+  border: 1px solid var(--border);
   border-radius: 10px;
   background: white;
   cursor: pointer;
   font-size: 0.9rem;
+  transition: all var(--transition-normal);
 }
+
+.period-toggle button:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
 .period-toggle button.active {
-  background: #4caf50;
+  background: var(--gradient);
   color: white;
-  border-color: #4caf50;
+  border-color: transparent;
 }
+
 .leaderboard {
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
 }
+
 .entry-row {
   display: flex;
   align-items: center;
   background: white;
-  border-radius: 12px;
+  border-radius: var(--radius);
   padding: 1rem;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  box-shadow: var(--shadow-sm);
   gap: 1rem;
-  transition: background 0.2s;
+  transition: all var(--transition-slow);
+  border: 1px solid var(--border);
 }
+
+.entry-row:hover {
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
+}
+
 .entry-row.top {
-  border-left: 4px solid #4caf50;
+  border-left: 4px solid var(--primary);
 }
+
 .entry-row.is-me {
-  background: #f1f8e9;
+  background: var(--primary-light);
 }
+
 .rank {
   width: 36px;
   height: 36px;
@@ -141,89 +161,111 @@ onMounted(load)
   justify-content: center;
   font-weight: bold;
   font-size: 1rem;
-  background: #f5f5f5;
-  color: #666;
+  background: var(--bg);
+  color: var(--text-secondary);
   flex-shrink: 0;
 }
+
 .rank-1 {
-  background: #ffd700;
+  background: linear-gradient(135deg, #fbbf24, #f59e0b);
   color: white;
 }
+
 .rank-2 {
-  background: #c0c0c0;
+  background: linear-gradient(135deg, #94a3b8, #64748b);
   color: white;
 }
+
 .rank-3 {
-  background: #cd7f32;
+  background: linear-gradient(135deg, #d97706, #b45309);
   color: white;
 }
+
 .name {
   flex: 1;
   font-weight: 600;
+  color: var(--text);
 }
+
 .me-tag {
   display: inline-block;
   font-size: 0.65rem;
-  background: #4caf50;
+  background: var(--primary);
   color: white;
   padding: 0.1rem 0.35rem;
   border-radius: 4px;
   margin-left: 0.35rem;
   vertical-align: middle;
 }
+
 .stats {
   text-align: right;
 }
+
 .rate {
   display: block;
   font-size: 1.125rem;
   font-weight: bold;
-  color: #4caf50;
+  background: var(--gradient);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
 }
+
 .count {
   font-size: 0.75rem;
-  color: #999;
+  color: var(--text-muted);
 }
+
 .empty {
   text-align: center;
-  color: #999;
+  color: var(--text-muted);
   padding: 2rem;
 }
+
 .btn-toggle {
   width: 100%;
   padding: 0.75rem;
   margin-top: 0.75rem;
-  background: #f5f5f5;
-  border: 1px solid #ddd;
+  background: var(--bg);
+  border: 1px solid var(--border);
   border-radius: 10px;
   cursor: pointer;
   font-size: 0.85rem;
-  color: #666;
+  color: var(--text-secondary);
+  transition: all var(--transition-normal);
 }
+
 .btn-toggle:hover {
-  background: #eee;
+  background: var(--primary-light);
+  border-color: var(--primary);
+  color: var(--primary);
 }
+
 .my-rank-card {
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  background: #e3f2fd;
-  border: 1px solid #90caf9;
+  background: var(--primary-light);
+  border: 1px solid var(--primary);
   border-radius: 10px;
   padding: 0.875rem 1rem;
   margin-top: 0.75rem;
 }
+
 .my-rank-label {
   font-size: 0.8rem;
-  color: #1565c0;
+  color: var(--primary-dark);
 }
+
 .my-rank-value {
   font-weight: bold;
-  color: #1565c0;
+  color: var(--primary-dark);
 }
+
 .my-rank-rate {
   margin-left: auto;
   font-weight: 600;
-  color: #1565c0;
+  color: var(--primary-dark);
 }
 </style>
