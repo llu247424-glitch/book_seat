@@ -43,6 +43,15 @@
 
       <div class="history">
         <h3>签到记录</h3>
+        <!-- 今日实时数据（如果不在已计算记录中） -->
+        <div v-if="todayMinutes > 0 && !todayInRecords" class="history-row today">
+          <span class="date">{{ todayStr }} (实时)</span>
+          <span class="minutes">{{ todayMinutes }}min</span>
+          <span class="badge" :class="todayIsValid ? 'valid' : 'invalid'">
+            {{ todayIsValid ? '有效' : '进行中' }}
+          </span>
+        </div>
+        <!-- 已计算的历史记录 -->
         <div v-for="record in records" :key="record.id" class="history-row">
           <span class="date">{{ record.date }}</span>
           <span class="minutes">{{ record.total_minutes }}min</span>
@@ -87,6 +96,8 @@ import NavBar from '../components/NavBar.vue'
 import api from '../api'
 
 const records = ref([])
+const todayMinutes = ref(0)  // 今日实时出勤时长
+const todayIsValid = ref(false)  // 今日是否有效
 const currentDate = ref(new Date())
 const showDayDetail = ref(false)
 const selectedDate = ref('')
@@ -96,8 +107,36 @@ const monthLabel = computed(() => {
   return currentDate.value.toLocaleDateString('zh-CN', { year: 'numeric', month: 'long' })
 })
 
-const validCount = computed(() => records.value.filter(r => r.is_valid).length + records.value.reduce((sum, r) => sum + (r.bonus || 0), 0))
-const totalMinutes = computed(() => records.value.reduce((sum, r) => sum + r.total_minutes, 0))
+const validCount = computed(() => {
+  // 从已计算的记录中统计有效天数
+  const recordsValid = records.value.filter(r => r.is_valid).length
+  const recordsBonus = records.value.reduce((sum, r) => sum + (r.bonus || 0), 0)
+
+  // 检查今日是否已在记录中（已过00:05计算）
+  const todayStr = new Date().toISOString().split('T')[0]
+  const todayInRecords = records.value.some(r => r.date === todayStr)
+
+  // 如果今日不在记录中，且今日实时数据有效，则+1
+  const todayValid = !todayInRecords && todayIsValid.value ? 1 : 0
+
+  return recordsValid + recordsBonus + todayValid
+})
+
+const totalMinutes = computed(() => {
+  // 从已计算的记录中统计总时长
+  const recordsTotal = records.value.reduce((sum, r) => sum + r.total_minutes, 0)
+
+  // 如果今日不在记录中，加上今日实时时长
+  const todayTotal = !todayInRecords.value ? todayMinutes.value : 0
+
+  return recordsTotal + todayTotal
+})
+
+// 今日日期字符串
+const todayStr = computed(() => new Date().toISOString().split('T')[0])
+
+// 今日是否已在已计算记录中
+const todayInRecords = computed(() => records.value.some(r => r.date === todayStr.value))
 
 const calendarDays = computed(() => {
   const year = currentDate.value.getFullYear()
@@ -115,12 +154,15 @@ const calendarDays = computed(() => {
     const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`
     const record = records.value.find(r => r.date === dateStr)
     const dateObj = new Date(year, month, d)
+    const isToday = dateStr === new Date().toISOString().split('T')[0]
+
     days.push({
       date: dateStr,
       dayNum: d,
-      valid: record?.is_valid || false,
+      // 如果是今日且不在记录中，使用实时数据判断
+      valid: record?.is_valid || (isToday && !record && todayIsValid.value),
       isWeekend: dateObj.getDay() === 0 || dateObj.getDay() === 6,
-      isToday: dateStr === new Date().toISOString().split('T')[0],
+      isToday: isToday,
     })
   }
 
@@ -162,8 +204,24 @@ async function openDayDetail(dateStr) {
 }
 
 onMounted(async () => {
-  const res = await api.get('/api/attendance/my')
-  records.value = res.data
+  try {
+    // 并行获取出勤记录和今日实时数据
+    const [attendanceRes, statusRes] = await Promise.all([
+      api.get('/api/attendance/my'),
+      api.get('/api/checkin/status')
+    ])
+
+    records.value = attendanceRes.data
+
+    // 获取今日实时出勤数据
+    if (statusRes.data.today_total_minutes) {
+      todayMinutes.value = statusRes.data.today_total_minutes
+      // 判断今日是否有效（≥180分钟）
+      todayIsValid.value = todayMinutes.value >= 180
+    }
+  } catch (e) {
+    console.error('加载出勤数据失败:', e)
+  }
 })
 </script>
 
@@ -263,6 +321,10 @@ onMounted(async () => {
   margin-bottom: 0.5rem;
   box-shadow: 0 1px 2px rgba(0,0,0,0.05);
   gap: 1rem;
+}
+.history-row.today {
+  background: #e3f2fd;
+  border: 1px solid #90caf9;
 }
 .date {
   flex: 1;
