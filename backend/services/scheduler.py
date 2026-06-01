@@ -4,6 +4,7 @@ from database import SessionLocal
 from models import CheckInSession
 import models
 from services.attendance import calculate_daily_attendance, apply_weekend_rule
+from utils import local_today
 
 
 def auto_checkout_job():
@@ -69,7 +70,7 @@ def check_temporary_leave_timeout():
 def calculate_attendance_job():
     db = SessionLocal()
     try:
-        yesterday = date.today() - timedelta(days=1)
+        yesterday = local_today() - timedelta(days=1)
         calculate_daily_attendance(db, yesterday)
 
         if yesterday.weekday() == 6:  # Sunday

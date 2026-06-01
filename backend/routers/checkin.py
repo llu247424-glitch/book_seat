@@ -17,6 +17,7 @@ from services.checkin import (
     CheckInError,
 )
 from datetime import datetime
+from utils import local_today_start_utc
 
 router = APIRouter(prefix="/api", tags=["checkin"])
 
@@ -97,7 +98,7 @@ def checkin_status(current_user: User = Depends(get_current_user), db: Session =
 
     active = get_active_session(db, current_user.id)
     if not active:
-        today_start = datetime.utcnow().replace(hour=0, minute=0, second=0, microsecond=0)
+        today_start = local_today_start_utc()
         today_sessions = db.query(CheckInSession).filter(
             CheckInSession.user_id == current_user.id,
             CheckInSession.check_in_time >= today_start,
@@ -122,7 +123,7 @@ def checkin_status(current_user: User = Depends(get_current_user), db: Session =
         leave_elapsed = int((now - active.leave_start_time).total_seconds() / 60)
         leave_remaining = max(0, TEMPORARY_LEAVE_MINUTES - leave_elapsed)
 
-    today_start = now.replace(hour=0, minute=0, second=0, microsecond=0)
+    today_start = local_today_start_utc()
     today_sessions = db.query(CheckInSession).filter(
         CheckInSession.user_id == current_user.id,
         CheckInSession.check_in_time >= today_start,

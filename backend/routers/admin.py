@@ -8,6 +8,7 @@ from schemas import UserCreate, UserUpdate, UserOut, SeatCreate, SeatUpdate, Sea
 from auth import hash_password, require_admin, require_superadmin
 from config import BASE_URL
 from datetime import datetime, date
+from utils import local_today
 import io
 import qrcode
 
@@ -421,9 +422,9 @@ def admin_attendance(
     db: Session = Depends(get_db),
 ):
     if not start_date:
-        start_date = date.today().replace(day=1)
+        start_date = local_today().replace(day=1)
     if not end_date:
-        end_date = date.today()
+        end_date = local_today()
 
     users = db.query(User).filter(User.role == "user").all()
     result = []

@@ -3,6 +3,7 @@ from sqlalchemy.orm import Session
 from sqlalchemy import func
 from models import User, CheckInSession, AttendanceRecord
 from config import VALID_ATTENDANCE_MINUTES, WEEKEND_TOTAL_MINUTES
+from utils import local_today
 
 
 def calculate_daily_attendance(db: Session, target_date: date) -> None:
@@ -89,7 +90,7 @@ def get_user_attendance(db: Session, user_id: int, start_date: date, end_date: d
 
 
 def get_leaderboard(db: Session, period: str) -> list[dict]:
-    today = date.today()
+    today = local_today()
     if period == "week":
         start_date = today - timedelta(days=today.weekday())
         days_count = (today - start_date).days + 1
