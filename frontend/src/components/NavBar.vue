@@ -9,8 +9,9 @@
     </button>
     <div class="nav-links" :class="{ open: menuOpen }">
       <router-link to="/" @click="menuOpen = false">座位</router-link>
-      <router-link to="/attendance" @click="menuOpen = false">我的出勤</router-link>
+      <router-link v-if="!auth.isTeacher" to="/attendance" @click="menuOpen = false">我的出勤</router-link>
       <router-link to="/leaderboard" @click="menuOpen = false">排行榜</router-link>
+      <router-link v-if="auth.isTeacher" to="/teacher" @click="menuOpen = false">分组管理</router-link>
       <router-link v-if="auth.isAdmin" to="/admin" @click="menuOpen = false">管理</router-link>
     </div>
     <div class="nav-user">

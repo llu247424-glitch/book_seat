@@ -3,8 +3,12 @@ from fastapi import APIRouter, Depends, HTTPException, status, Query, UploadFile
 from fastapi.responses import StreamingResponse
 from sqlalchemy.orm import Session
 from database import get_db
-from models import User, Seat, CheckInSession, AttendanceRecord, Cooldown
-from schemas import UserCreate, UserUpdate, UserOut, SeatCreate, SeatUpdate, SeatOut, AttendanceRecordOut, ImportResult
+from models import User, Seat, CheckInSession, AttendanceRecord, Cooldown, AttendanceGroup, GroupMember
+from schemas import (
+    UserCreate, UserUpdate, UserOut, SeatCreate, SeatUpdate, SeatOut,
+    AttendanceRecordOut, ImportResult, AttendanceGroupCreate,
+    AttendanceGroupUpdate, AttendanceGroupOut, GroupMemberAdd,
+)
 from auth import hash_password, require_admin, require_superadmin
 from config import BASE_URL
 from datetime import datetime, date
@@ -44,7 +48,7 @@ def update_user(user_id: int, request: UserUpdate, admin: User = Depends(require
     if request.name is not None:
         user.name = request.name
     if request.role is not None:
-        user.role = request.role
+        raise HTTPException(status_code=400, detail="请使用专用角色修改接口")
     db.commit()
     db.refresh(user)
     return user
@@ -139,16 +143,164 @@ def change_user_role(
     admin: User = Depends(require_superadmin),
     db: Session = Depends(get_db),
 ):
-    if role not in ("user", "admin", "superadmin"):
+    if role not in ("user", "teacher", "admin", "superadmin"):
         raise HTTPException(status_code=400, detail="Invalid role")
     user = db.query(User).filter(User.id == user_id).first()
     if not user:
         raise HTTPException(status_code=404, detail="User not found")
     if user.id == admin.id:
         raise HTTPException(status_code=400, detail="Cannot change your own role")
+    old_role = user.role
     user.role = role
+
+    if role == "teacher":
+        membership = db.query(GroupMember).filter(GroupMember.student_id == user.id).first()
+        if membership:
+            db.delete(membership)
+        group = db.query(AttendanceGroup).filter(AttendanceGroup.teacher_id == user.id).first()
+        if not group:
+            db.add(AttendanceGroup(name=f"{user.name}的出勤组", teacher_id=user.id))
+    elif old_role == "teacher":
+        group = db.query(AttendanceGroup).filter(AttendanceGroup.teacher_id == user.id).first()
+        if group:
+            db.delete(group)
     db.commit()
     return {"message": f"Role changed to {role}"}
+
+
+def _group_out(group: AttendanceGroup) -> AttendanceGroupOut:
+    return AttendanceGroupOut(
+        id=group.id,
+        name=group.name,
+        teacher_id=group.teacher_id,
+        teacher_name=group.teacher.name,
+        member_count=len(group.members),
+    )
+
+
+@router.get("/groups", response_model=list[AttendanceGroupOut])
+def list_groups(admin: User = Depends(require_superadmin), db: Session = Depends(get_db)):
+    groups = db.query(AttendanceGroup).order_by(AttendanceGroup.name).all()
+    return [_group_out(group) for group in groups]
+
+
+@router.get("/unassigned-students", response_model=list[UserOut])
+def list_unassigned_students(
+    admin: User = Depends(require_superadmin),
+    db: Session = Depends(get_db),
+):
+    assigned_ids = db.query(GroupMember.student_id)
+    return db.query(User).filter(
+        User.role == "user",
+        ~User.id.in_(assigned_ids),
+    ).order_by(User.name, User.username).all()
+
+
+@router.post("/groups", response_model=AttendanceGroupOut, status_code=201)
+def create_group(
+    request: AttendanceGroupCreate,
+    admin: User = Depends(require_superadmin),
+    db: Session = Depends(get_db),
+):
+    teacher = db.query(User).filter(User.id == request.teacher_id, User.role == "teacher").first()
+    if not teacher:
+        raise HTTPException(status_code=400, detail="Teacher not found")
+    if db.query(AttendanceGroup).filter(AttendanceGroup.teacher_id == teacher.id).first():
+        raise HTTPException(status_code=400, detail="该老师已经有出勤组")
+    group = AttendanceGroup(name=request.name.strip(), teacher_id=teacher.id)
+    db.add(group)
+    db.commit()
+    db.refresh(group)
+    return _group_out(group)
+
+
+@router.put("/groups/{group_id}", response_model=AttendanceGroupOut)
+def update_group(
+    group_id: int,
+    request: AttendanceGroupUpdate,
+    admin: User = Depends(require_superadmin),
+    db: Session = Depends(get_db),
+):
+    group = db.query(AttendanceGroup).filter(AttendanceGroup.id == group_id).first()
+    if not group:
+        raise HTTPException(status_code=404, detail="Group not found")
+    if request.name is not None:
+        group.name = request.name.strip()
+    if request.teacher_id is not None and request.teacher_id != group.teacher_id:
+        teacher = db.query(User).filter(User.id == request.teacher_id, User.role == "teacher").first()
+        if not teacher:
+            raise HTTPException(status_code=400, detail="Teacher not found")
+        if db.query(AttendanceGroup).filter(AttendanceGroup.teacher_id == teacher.id).first():
+            raise HTTPException(status_code=400, detail="该老师已经有出勤组")
+        group.teacher_id = teacher.id
+    db.commit()
+    db.refresh(group)
+    return _group_out(group)
+
+
+@router.delete("/groups/{group_id}")
+def delete_group(group_id: int, admin: User = Depends(require_superadmin), db: Session = Depends(get_db)):
+    group = db.query(AttendanceGroup).filter(AttendanceGroup.id == group_id).first()
+    if not group:
+        raise HTTPException(status_code=404, detail="Group not found")
+    db.delete(group)
+    db.commit()
+    return {"message": "出勤组已删除，学生账号和历史出勤已保留"}
+
+
+@router.get("/groups/{group_id}/students", response_model=list[UserOut])
+def list_group_students(
+    group_id: int,
+    admin: User = Depends(require_superadmin),
+    db: Session = Depends(get_db),
+):
+    if not db.query(AttendanceGroup).filter(AttendanceGroup.id == group_id).first():
+        raise HTTPException(status_code=404, detail="Group not found")
+    return (
+        db.query(User)
+        .join(GroupMember, GroupMember.student_id == User.id)
+        .filter(GroupMember.group_id == group_id, User.role == "user")
+        .order_by(User.name, User.username)
+        .all()
+    )
+
+
+@router.post("/groups/{group_id}/students")
+def add_group_student(
+    group_id: int,
+    request: GroupMemberAdd,
+    admin: User = Depends(require_superadmin),
+    db: Session = Depends(get_db),
+):
+    group = db.query(AttendanceGroup).filter(AttendanceGroup.id == group_id).first()
+    if not group:
+        raise HTTPException(status_code=404, detail="Group not found")
+    student = db.query(User).filter(User.id == request.student_id, User.role == "user").first()
+    if not student:
+        raise HTTPException(status_code=404, detail="Student not found")
+    if db.query(GroupMember).filter(GroupMember.student_id == student.id).first():
+        raise HTTPException(status_code=400, detail="该学生已经属于其他出勤组")
+    db.add(GroupMember(group_id=group.id, student_id=student.id))
+    db.commit()
+    return {"message": f"已将 {student.name} 加入 {group.name}"}
+
+
+@router.delete("/groups/{group_id}/students/{student_id}")
+def remove_group_student(
+    group_id: int,
+    student_id: int,
+    admin: User = Depends(require_superadmin),
+    db: Session = Depends(get_db),
+):
+    membership = db.query(GroupMember).filter(
+        GroupMember.group_id == group_id,
+        GroupMember.student_id == student_id,
+    ).first()
+    if not membership:
+        raise HTTPException(status_code=404, detail="Membership not found")
+    db.delete(membership)
+    db.commit()
+    return {"message": "学生已移出出勤组，账号和历史出勤已保留"}
 
 
 @router.get("/seats", response_model=list[SeatOut])

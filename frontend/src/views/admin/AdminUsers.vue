@@ -29,6 +29,7 @@
           class="role-select"
         >
           <option value="user">用户</option>
+          <option value="teacher">老师</option>
           <option value="admin">管理员</option>
           <option value="superadmin">超级管理员</option>
         </select>
@@ -134,6 +135,7 @@ const userForm = ref({ username: '', name: '', password: '' })
 
 function roleLabel(role) {
   if (role === 'superadmin') return '超级管理员'
+  if (role === 'teacher') return '老师'
   if (role === 'admin') return '管理员'
   return '用户'
 }

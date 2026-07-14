@@ -30,6 +30,10 @@ class UserUpdate(BaseModel):
     role: Optional[str] = None
 
 
+class StudentUpdate(BaseModel):
+    name: str = Field(min_length=1)
+
+
 class UserOut(BaseModel):
     id: int
     username: str
@@ -39,6 +43,32 @@ class UserOut(BaseModel):
 
     class Config:
         from_attributes = True
+
+
+class AttendanceGroupCreate(BaseModel):
+    name: str = Field(min_length=1)
+    teacher_id: int
+
+
+class AttendanceGroupUpdate(BaseModel):
+    name: Optional[str] = Field(default=None, min_length=1)
+    teacher_id: Optional[int] = None
+
+
+class AttendanceGroupOut(BaseModel):
+    id: int
+    name: str
+    teacher_id: int
+    teacher_name: str
+    member_count: int
+
+
+class GroupMemberAdd(BaseModel):
+    student_id: int
+
+
+class BatchGroupMemberAdd(BaseModel):
+    student_ids: list[int] = Field(min_length=1)
 
 
 class SeatCreate(BaseModel):

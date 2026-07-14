@@ -9,6 +9,7 @@ export const useAuthStore = defineStore('auth', () => {
   const isLoggedIn = computed(() => !!token.value)
   const isAdmin = computed(() => user.value?.role === 'admin' || user.value?.role === 'superadmin')
   const isSuperAdmin = computed(() => user.value?.role === 'superadmin')
+  const isTeacher = computed(() => user.value?.role === 'teacher')
 
   async function login(username, password, rememberMe = false) {
     const res = await api.post('/api/auth/login', { username, password, remember_me: rememberMe })
@@ -28,5 +29,5 @@ export const useAuthStore = defineStore('auth', () => {
     localStorage.removeItem('token')
   }
 
-  return { token, user, isLoggedIn, isAdmin, isSuperAdmin, login, fetchUser, logout }
+  return { token, user, isLoggedIn, isAdmin, isSuperAdmin, isTeacher, login, fetchUser, logout }
 })
